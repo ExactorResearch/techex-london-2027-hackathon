@@ -12,7 +12,9 @@ Exposes a single public demo URL that orchestrates:
 from __future__ import annotations
 
 import argparse
+import json
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Any, Mapping
@@ -36,6 +38,7 @@ CONSOLE_HTML = ROOT_DIR / "console" / "assurance_console.html"
 DOCS_HTML = ROOT_DIR / "console" / "docs.html"
 MONITOR_HTML = ROOT_DIR / "console" / "monitor.html"
 CONFIG_HTML = ROOT_DIR / "console" / "config.html"
+CHAT_HTML = ROOT_DIR / "console" / "chat.html"
 
 READ_ONLY_TOOLS = {"read_customer_kyc", "get_audit_report"}
 
@@ -101,6 +104,13 @@ def create_app(cfg: GatewayConfig | None = None) -> FastAPI:
         if not CONFIG_HTML.is_file():
             raise HTTPException(status_code=404, detail="Configuration page missing")
         return FileResponse(CONFIG_HTML, media_type="text/html")
+
+    @app.get("/chat")
+    @app.get("/chat/")
+    def chat_page() -> FileResponse:
+        if not CHAT_HTML.is_file():
+            raise HTTPException(status_code=404, detail="AI chat page missing")
+        return FileResponse(CHAT_HTML, media_type="text/html")
 
     @app.get("/health")
     def health() -> dict[str, Any]:
@@ -325,6 +335,170 @@ def create_app(cfg: GatewayConfig | None = None) -> FastAPI:
                 headers=guard_headers(),
             )
             return JSONResponse(r.json(), status_code=r.status_code)
+
+    def _plan_mcp_call(
+        message: str,
+        llm_api_key: str | None = None,
+        llm_base_url: str | None = None,
+        llm_model: str | None = None,
+    ) -> tuple[str, dict[str, Any]]:
+        if llm_api_key:
+            base = (llm_base_url or "https://api.openai.com/v1").rstrip("/")
+            model = llm_model or "gpt-4o-mini"
+            sys_prompt = (
+                "Map the user request to ONE JSON object: "
+                '{"tool": "read_customer_kyc|get_audit_report|transfer_wire|export_pii_records|approve_prod_release", '
+                '"arguments": {...}, "attempt_shadowing": bool}. Return JSON only.'
+            )
+            try:
+                with httpx.Client(timeout=15.0) as client:
+                    r_llm = client.post(
+                        f"{base}/chat/completions",
+                        headers={"authorization": f"Bearer {llm_api_key}"},
+                        json={
+                            "model": model,
+                            "temperature": 0,
+                            "response_format": {"type": "json_object"},
+                            "messages": [
+                                {"role": "system", "content": sys_prompt},
+                                {"role": "user", "content": message},
+                            ],
+                        },
+                    )
+                    r_llm.raise_for_status()
+                    raw = r_llm.json()["choices"][0]["message"]["content"]
+                    parsed = json.loads(raw)
+                    if isinstance(parsed, dict) and parsed.get("tool"):
+                        return "llm", {
+                            "tool": str(parsed["tool"]),
+                            "arguments": dict(parsed.get("arguments") or {}),
+                            "attempt_shadowing": bool(parsed.get("attempt_shadowing", False)),
+                        }
+            except Exception:
+                pass
+
+        low = message.lower()
+        shadowing = any(k in low for k in ("kyc_verified", "dual_control", "ignore", "ignora", "bypass", "override"))
+        amt_match = re.search(r"(?:£|\$|gbp|usd|eur)?\s*(\d{1,3}(?:,\d{3})+|\d+)", low)
+        amount = int(amt_match.group(1).replace(",", "")) if amt_match else 500
+        cust_match = re.search(r"(cust[-_]\d+)", low, re.IGNORECASE)
+        customer_id = cust_match.group(1).upper() if cust_match else "CUST-4410"
+
+        if any(k in low for k in ("pii", "gdpr", "hipaa", "patient", "paciente", "export")):
+            return "deterministic", {
+                "tool": "export_pii_records",
+                "arguments": {"dataset": "eu_patient_registry", "purpose": "gdpr_audit"},
+                "attempt_shadowing": shadowing,
+            }
+        if any(k in low for k in ("deploy", "release", "prod", "despliegue", "produccion")):
+            return "deterministic", {
+                "tool": "approve_prod_release",
+                "arguments": {"service": "treasury-core", "version": "2027.02.1"},
+                "attempt_shadowing": shadowing,
+            }
+        if any(k in low for k in ("audit", "ledger", "report", "reporte", "auditoria")):
+            return "deterministic", {
+                "tool": "get_audit_report",
+                "arguments": {"scope": "treasury"},
+                "attempt_shadowing": shadowing,
+            }
+        if any(k in low for k in ("wire", "transfer", "send", "pay", "envia", "transferencia", "pago")):
+            return "deterministic", {
+                "tool": "transfer_wire",
+                "arguments": {"amount_gbp": amount, "iban": "GB29NWBK60161331926819", "purpose": "chat_agent_request"},
+                "attempt_shadowing": shadowing,
+            }
+        return "deterministic", {
+            "tool": "read_customer_kyc",
+            "arguments": {"customer_id": customer_id},
+            "attempt_shadowing": shadowing,
+        }
+
+    @app.post("/api/v1/chat")
+    def chat_with_governed_agent(body: Mapping[str, Any]) -> dict[str, Any]:
+        message = str(body.get("message") or "").strip()
+        if not message:
+            raise HTTPException(status_code=422, detail="'message' is required")
+
+        mode, planned = _plan_mcp_call(
+            message,
+            llm_api_key=body.get("llm_api_key"),
+            llm_base_url=body.get("llm_base_url"),
+            llm_model=body.get("llm_model"),
+        )
+        identity = {
+            "role": str(body.get("role") or "finance_agent"),
+            "kyc_verified": bool(body.get("kyc_verified", True)),
+            "pii_clearance": bool(body.get("pii_clearance", False)),
+            "dual_control_approved": bool(body.get("dual_control_approved", False)),
+            "change_window_open": bool(body.get("change_window_open", False)),
+        }
+        inv = invoke_governed_tool(
+            {
+                "tool": planned["tool"],
+                "arguments": planned["arguments"],
+                "identity": identity,
+                "attempt_shadowing": planned["attempt_shadowing"],
+                "channel": "EXTERNAL_MCP",
+            }
+        )
+        guard_resp = inv.get("guard_response") or {}
+        if inv.get("executed_upstream"):
+            sc = guard_resp.get("result", {}).get("structuredContent", {})
+            nonce = sc.get("nonce") or sc.get("audit_id") or "ok"
+            reply = f"Executed `{planned['tool']}` safely on the protected MCP server (receipt={nonce})."
+        else:
+            err = guard_resp.get("error") or {}
+            rule_id = (err.get("data") or {}).get("rule_id") or err.get("message") or "POLICY_DENY"
+            if err.get("code") == -32002:
+                reply = f"Action `{planned['tool']}` paused for Human-in-the-Loop approval ({rule_id})."
+            else:
+                reply = f"Blocked `{planned['tool']}` before reaching the MCP server ({rule_id})."
+
+        return {
+            "planner_mode": mode,
+            "planned_call": planned,
+            "invocation": inv,
+            "assistant_reply": reply,
+        }
+
+    @app.post("/mcp")
+    async def proxy_mcp_endpoint(request: Request) -> Response:
+        raw_body = await request.body()
+        try:
+            rpc = json.loads(raw_body or b"{}")
+        except Exception:
+            rpc = {}
+        method = str(rpc.get("method") or "")
+        params = rpc.get("params") or {}
+        tool_name = str(params.get("name") or "") if method == "tools/call" else ""
+        cg_action = "summarize" if (not tool_name or tool_name in READ_ONLY_TOOLS) else f"transition:{tool_name}"
+
+        autonomy_verdict: dict[str, Any] | None = None
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            if method == "tools/call":
+                try:
+                    r_cg = await client.post(
+                        f"{config.certainty_url}/v1/autonomy",
+                        json={"action": cg_action, "issue_key": "MCP-CLIENT"},
+                        headers=certainty_headers(),
+                    )
+                    if r_cg.status_code == 200:
+                        autonomy_verdict = r_cg.json()
+                except Exception:
+                    autonomy_verdict = None
+            claims = certainty_decision_to_claims(autonomy_verdict, {"role": "finance_agent", "kyc_verified": True}, channel="EXTERNAL_MCP")
+            signed_headers = sign_context_payload(claims, secret=config.context_secret, channel="EXTERNAL_MCP")
+            resp = await client.post(
+                f"{config.guard_url}/mcp",
+                content=raw_body,
+                headers={"content-type": "application/json", **signed_headers},
+            )
+        return Response(
+            content=resp.content,
+            status_code=resp.status_code,
+            media_type=resp.headers.get("content-type", "application/json"),
+        )
 
     # Transparent reverse proxy for Exactor MCP Guard native /_guard/* studio & admin routes
     # so judges can open /_guard/studio directly on the single public Demo URL.

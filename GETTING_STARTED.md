@@ -83,6 +83,7 @@ On **`http://127.0.0.1:8090/`**, you act as an AI agent sending MCP tool calls t
 4. **Prove full MCP protection with 12 automated attacks:**
    - Click **Run 12-Scenario Live Assurance Battery** → **`12/12 PASSED`**.
    - Then inspect the rest of the protection plane:
+     - **`/chat`** — Interactive AI Agent Chat (test natural-language prompts, prompt-injection, or plug in an external LLM / MCP client on `http://127.0.0.1:8090/mcp`).
      - **`/monitor`** — Real-time MCP protection telemetry, drift islands, and zero-PII forensic ledger.
      - **`/config`** — Fail-closed proxy posture (masked secrets) and dry-run YAML policy validator.
      - **`/docs`** — Complete 4-stage documentation and user manual.
