@@ -53,7 +53,10 @@ flowchart LR
 python scripts/launch_demo.py
 ```
 Then open:
-- **Executive Assurance Command Console:** `http://127.0.0.1:8090/`
+- **Executive Assurance Command Console (3-Stage Progressive Journey):** `http://127.0.0.1:8090/`
+- **Live Online Monitor (Real-Time Telemetry & Forensic Ledger):** `http://127.0.0.1:8090/monitor`
+- **Configuration & Dry-Run Policy Validator:** `http://127.0.0.1:8090/config`
+- **Interactive Documentation & 4-Stage User Manual:** `http://127.0.0.1:8090/docs`
 - **Exactor Guardrail Studio (native Rust UI + live ledger):** `http://127.0.0.1:8090/_guard/studio`
 - **Certainty Guard Live Perception Console:** `http://127.0.0.1:8090/certainty/`
 
@@ -78,7 +81,7 @@ Everything (Rust `exactor-mcp-guard` compiled from source + Python `certainty-gu
 
 In full compliance with `lablab.build` and Devpost guidelines:
 - **Foundational Open-Source Engines (pre-existing):** [`exactor-mcp-guard`](../exactor-mcp-guard) (Rust deterministic MCP proxy & Guardrail Studio) and [`certainty-guard`](../certainty-guard) (Python unsupervised workflow drift perception & EXACTOR truth-table auditor).
-- **New Integration Built for TechEx Global London 2027 (Track 04):** The regulated-industry multi-domain policy (`policies/regulated-treasury-assurance-v1.yaml`), zero-trust drift-to-HMAC context bridge (`bridge/signer.py`, `bridge/assurance_gateway.py`), stateful regulated MCP server (`mcp_server/regulated_mcp_server.py`), 12-scenario defensive red-team verification suite (`redteam/assurance_runner.py`), unified executive assurance console (`console/assurance_console.html`), single-command launcher, and multi-stage cloud Docker deployment (`deploy/`).
+- **New Integration Built for TechEx Global London 2027 (Track 04):** The regulated-industry multi-domain policy (`policies/regulated-treasury-assurance-v1.yaml`), zero-trust drift-to-HMAC context bridge (`bridge/signer.py`, `bridge/assurance_gateway.py`), stateful regulated MCP server (`mcp_server/regulated_mcp_server.py`), 12-scenario defensive red-team verification suite (`redteam/assurance_runner.py`), unified Stitch Material 3 UI (`console/assurance_console.html`, `console/monitor.html`, `console/config.html`, `console/docs.html`), single-command launcher, and multi-stage cloud Docker deployment (`deploy/`).
 
 ---
 

@@ -25,7 +25,10 @@
 
 - [ ] **Crear repositorio público nuevo en GitHub** (ej. `exactor-agent-assurance-gateway`) el **26 de enero de 2027** y subir el proyecto con historial limpio.
 - [ ] **Desplegar URL pública HTTPS de demo** usando [deploy/Dockerfile](file:///d:/proyectos/rush/techex-london-2027-hackathon/deploy/Dockerfile) (en Fly.io, Render, Railway o VPS propio con TLS) y verificar en el navegador:
-  - `https://<tu-demo>/` (Executive Assurance Command Console)
+  - `https://<tu-demo>/` (Executive Assurance Command Console — viaje progresivo en 3 etapas)
+  - `https://<tu-demo>/monitor` (Live Online Monitor — telemetría en vivo y ledger forense)
+  - `https://<tu-demo>/config` (Configuration & Dry-Run Policy Validator)
+  - `https://<tu-demo>/docs` (Documentación completa y Manual de Usuario en 4 etapas)
   - `https://<tu-demo>/_guard/studio` (Exactor Guardrail Studio nativo en Rust)
   - `https://<tu-demo>/certainty/` (Certainty Guard Console)
   - Botón **Run 12-Scenario Live Assurance Battery** → `12/12 PASSED`.
@@ -49,5 +52,5 @@
 ## Fase 4 — Envío con Margen (Miércoles 3 feb / Jueves 4 feb antes de las 10:00 AM Chile)
 
 - [ ] **Completar formulario en `lablab.build`** (Track 04) pegando textos de `LABLAB_SUBMISSION_PACK.md`, link del repo público GitHub, link de la demo pública HTTPS, link del video y PDF del deck.
-- [ ] **Confirmar que la demo pública responde `200 OK`** en `/health`, `/` y `/_guard/studio` al momento de enviar y mantenerla encendida durante todo el periodo de evaluación de TechEx Global London 2027.
+- [ ] **Confirmar que la demo pública responde `200 OK`** en `/health`, `/`, `/monitor`, `/config`, `/docs` y `/_guard/studio` al momento de enviar y mantenerla encendida durante todo el periodo de evaluación de TechEx Global London 2027.
 - [ ] **Guardar comprobante de entrega** antes de las **12:00 PM hora de Chile (16:00 CET)** del 4 de febrero de 2027.
