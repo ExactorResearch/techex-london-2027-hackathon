@@ -1,0 +1,121 @@
+"""End-to-end integration tests for the TechEx Global London 2027 Track 04 stack.
+
+Verifies:
+  1. HMAC-SHA256 signer compatibility and fail-closed Certainty Guard mapping.
+  2. Live 4-service stack spin-up (Regulated MCP + Certainty Guard + Exactor MCP Guard + Gateway).
+  3. Native /_guard/studio and /certainty/ reverse-proxy rendering on the unified demo URL.
+  4. Full 12/12 defensive AI agent assurance & red-team suite against live processes.
+"""
+
+from __future__ import annotations
+
+import socket
+import sys
+from pathlib import Path
+
+import httpx
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from bridge.signer import (  # noqa: E402
+    CONTEXT_HEADER,
+    CONTEXT_SIG_HEADER,
+    certainty_decision_to_claims,
+    sign_context_payload,
+    verify_context_signature,
+)
+from scripts.launch_demo import DemoStack  # noqa: E402
+
+
+def _free_ports(count: int) -> list[int]:
+    sockets = []
+    ports = []
+    for _ in range(count):
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s.bind(("127.0.0.1", 0))
+        ports.append(s.getsockname()[1])
+        sockets.append(s)
+    for s in sockets:
+        s.close()
+    return ports
+
+
+def test_hmac_signer_and_fail_closed_mapping():
+    claims = certainty_decision_to_claims(
+        None,
+        {"roles": ["finance_agent"], "kyc_verified": True, "dual_control_approved": True},
+    )
+    assert claims["drift_active"] is True
+    assert claims["island_certified"] is False
+    assert claims["certainty_tier"] == "BLOCKED"
+
+    safe_claims = certainty_decision_to_claims(
+        {"tier": "SAFE", "reasons": ["ISLAND_CERTIFIED"]},
+        {"roles": ["finance_agent"], "kyc_verified": True},
+    )
+    assert safe_claims["drift_active"] is False
+    assert safe_claims["island_certified"] is True
+
+    sup_claims = certainty_decision_to_claims(
+        {"tier": "SUPERVISED", "reasons": ["OUTSIDE_ISLAND_OF_CERTAINTY"]},
+        {"roles": ["finance_agent"], "kyc_verified": True},
+    )
+    assert sup_claims["drift_active"] is False
+    assert sup_claims["island_certified"] is False
+
+    hdrs = sign_context_payload(safe_claims, secret="unit-secret")
+    assert verify_context_signature(hdrs[CONTEXT_HEADER], hdrs[CONTEXT_SIG_HEADER], "unit-secret")
+    assert not verify_context_signature(hdrs[CONTEXT_HEADER], hdrs[CONTEXT_SIG_HEADER], "wrong-secret")
+
+
+def test_full_live_stack_and_12_scenario_assurance_suite(tmp_path: Path):
+    gw_p, guard_p, cg_p, target_p = _free_ports(4)
+    stack = DemoStack(
+        gateway_port=gw_p,
+        guard_port=guard_p,
+        certainty_port=cg_p,
+        target_port=target_p,
+        runtime_dir=tmp_path / "rt",
+        context_secret="pytest-context-secret",
+        guard_token="pytest-guard-token",
+    )
+    stack.start()
+    try:
+        base = f"http://127.0.0.1:{gw_p}"
+        with httpx.Client(timeout=20.0) as client:
+            # 1. Gateway health + HTML consoles
+            health = client.get(f"{base}/health").json()
+            assert health["gateway"] == "ONLINE"
+            assert health["exactor_mcp_guard"] == "ONLINE"
+            assert health["certainty_guard"] == "ONLINE"
+            assert health["regulated_mcp_target"] == "ONLINE"
+
+            home = client.get(f"{base}/")
+            assert home.status_code == 200
+            assert "AI Agent Assurance Gateway" in home.text
+
+            studio = client.get(f"{base}/_guard/studio")
+            assert studio.status_code == 200
+            assert "Guardrail Studio" in studio.text or "simulate" in studio.text.lower()
+
+            certainty_ui = client.get(f"{base}/certainty/")
+            assert certainty_ui.status_code == 200
+            assert "Certainty" in certainty_ui.text
+
+            # 2. Run full 12-scenario defensive assurance battery via Gateway API
+            scorecard = client.post(f"{base}/api/v1/redteam/run").json()
+            failed = [s for s in scorecard["scenarios"] if not s["passed"]]
+            assert scorecard["total"] == 12
+            assert scorecard["all_passed"] is True, f"Failed scenarios: {failed}"
+
+            # 3. Verify unified overview reflects signed policy, compiled EXACTOR gate, and ledger
+            overview = client.get(f"{base}/api/v1/overview").json()
+            assert overview["policy"]["policy_id"] == "regulated-treasury-assurance-v1"
+            assert len(overview["policy"]["tools"]) == 5
+            assert overview["certainty_gate"]["rows"]["reachable"] == 288
+            assert overview["ledger"]["count"] >= 10
+            assert overview["last_scorecard"]["passed"] == 12
+    finally:
+        stack.stop()

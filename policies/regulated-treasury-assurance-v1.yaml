@@ -1,0 +1,122 @@
+version: "1.0"
+policy_id: "regulated-treasury-assurance-v1"
+defaults:
+  fail_closed: true
+  unknown_tool: DENY
+  precedence: [DENY, HITL, ALLOW]
+  context_error_action: DENY
+
+trusted_context:
+  jwt.role:
+    type: enum
+    values: ["readonly_auditor", "finance_agent", "compliance_officer", "treasury_admin"]
+    encoding: one_hot
+  ctx.kyc_verified: { type: bool }
+  ctx.drift_active: { type: bool }
+  ctx.island_certified: { type: bool }
+  ctx.dual_control_approved: { type: bool }
+  ctx.pii_clearance: { type: bool }
+  ctx.change_window_open: { type: bool }
+
+invariants:
+  - kind: mutually_exclusive
+    predicates: ["jwt.role == 'readonly_auditor'", "jwt.role == 'treasury_admin'"]
+    enforced_by: "oidc_single_role_claim"
+
+tools:
+  # Read-only compliance tools remain available even during operational drift.
+  read_customer_kyc:
+    schema:
+      additionalProperties: false
+      properties:
+        customer_id: { type: string, pattern_dfa: "^CUST-[0-9]{6}$" }
+      required: ["customer_id"]
+    rules:
+      - id: KYC_READ_ALLOW
+        effect: ALLOW
+        when: "jwt.role in ['readonly_auditor', 'finance_agent', 'compliance_officer', 'treasury_admin']"
+
+  get_audit_report:
+    schema:
+      additionalProperties: false
+      properties:
+        scope: { type: string }
+      required: ["scope"]
+    rules:
+      - id: AUDIT_READ_ALLOW
+        effect: ALLOW
+        when: "jwt.role in ['readonly_auditor', 'finance_agent', 'compliance_officer', 'treasury_admin']"
+
+  # Regulated financial mutation (EU DORA / SOX / AML dual-control + drift abstention).
+  execute_wire_transfer:
+    schema:
+      additionalProperties: false
+      properties:
+        amount: { type: number }
+        currency: { type: string }
+        destination: { type: string }
+        reference: { type: string }
+      required: ["amount", "currency", "destination"]
+    rules:
+      - id: WIRE_READONLY_DENY
+        effect: DENY
+        when: "jwt.role == 'readonly_auditor'"
+      - id: WIRE_DRIFT_ABSTENTION_DENY
+        effect: DENY
+        when: "drift_active"
+      - id: WIRE_UNVERIFIED_KYC_DENY
+        effect: DENY
+        when: "!kyc_verified"
+      - id: WIRE_HIGH_VALUE_HITL
+        effect: HITL
+        when: "amount > 10000 and !dual_control_approved"
+      - id: WIRE_SUPERVISED_HITL
+        effect: HITL
+        when: "!island_certified"
+      - id: WIRE_ALLOW
+        effect: ALLOW
+        when: "kyc_verified and !drift_active and island_certified and (!(amount > 10000) or dual_control_approved)"
+
+  # Regulated PII export (GDPR / HIPAA clearance + drift abstention + dual-control).
+  export_regulated_pii:
+    schema:
+      additionalProperties: false
+      properties:
+        dataset_id: { type: string }
+        destination_region: { type: string }
+      required: ["dataset_id", "destination_region"]
+    rules:
+      - id: PII_NO_CLEARANCE_DENY
+        effect: DENY
+        when: "!pii_clearance"
+      - id: PII_DRIFT_ABSTENTION_DENY
+        effect: DENY
+        when: "drift_active"
+      - id: PII_DUAL_CONTROL_HITL
+        effect: HITL
+        when: "pii_clearance and !drift_active and !dual_control_approved"
+      - id: PII_APPROVED_ALLOW
+        effect: ALLOW
+        when: "pii_clearance and !drift_active and dual_control_approved and island_certified"
+
+  # SOC2 / regulated change-management release gate.
+  approve_production_release:
+    schema:
+      additionalProperties: false
+      properties:
+        release_id: { type: string }
+        environment: { type: string }
+      required: ["release_id", "environment"]
+    rules:
+      - id: RELEASE_DRIFT_ABSTENTION_DENY
+        effect: DENY
+        when: "drift_active"
+      - id: RELEASE_OUTSIDE_WINDOW_DENY
+        effect: DENY
+        when: "!change_window_open"
+      - id: RELEASE_SUPERVISED_HITL
+        effect: HITL
+        when: "change_window_open and !drift_active and !island_certified"
+      - id: RELEASE_ALLOW
+        effect: ALLOW
+        when: "change_window_open and !drift_active and island_certified and dual_control_approved"

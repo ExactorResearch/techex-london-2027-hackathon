@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EXACTOR + Certainty Guard — AI Agent Assurance Command Console</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel-2: #182341;
+      --border: #25345c;
+      --text: #e6edf7;
+      --muted: #93a4c7;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--sans); background: var(--bg); color: var(--text); line-height: 1.45; }
+    header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(90deg, #0d152a, #111c38);
+      display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+    }
+    .brand h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.2px; }
+    .brand p { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
+    .nav-links { display: flex; gap: 10px; flex-wrap: wrap; }
+    .nav-links a, button {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 13px; border-radius: 8px; font-size: 0.85rem; cursor: pointer; text-decoration: none;
+      transition: border-color .15s, background .15s;
+    }
+    .nav-links a:hover, button:hover { border-color: var(--accent); background: #1e2d54; }
+    button.primary { background: #0284c7; border-color: #38bdf8; font-weight: 600; }
+    button.primary:hover { background: #0369a1; }
+    button.danger { background: #7f1d1d; border-color: #ef4444; }
+    button.success { background: #14532d; border-color: #22c55e; }
+    main { max-width: 1360px; margin: 0 auto; padding: 20px 24px 48px; display: grid; gap: 18px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .kpi .label { font-size: 0.75rem; text-transform: uppercase; color: var(--muted); letter-spacing: .06em; }
+    .kpi .value { font-size: 1.35rem; font-weight: 700; margin-top: 4px; font-family: var(--mono); }
+    .kpi .sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; word-break: break-all; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 980px) { .two-col { grid-template-columns: 1fr; } }
+    section.card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    section.card h2 { margin: 0; font-size: 1.02rem; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .pill {
+      display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+      font-family: var(--mono); text-transform: uppercase; border: 1px solid transparent;
+    }
+    .pill.green { background: rgba(34,197,94,.16); color: #86efac; border-color: rgba(34,197,94,.4); }
+    .pill.amber { background: rgba(245,158,11,.16); color: #fcd34d; border-color: rgba(245,158,11,.4); }
+    .pill.red { background: rgba(239,68,68,.16); color: #fca5a5; border-color: rgba(239,68,68,.4); }
+    .pill.blue { background: rgba(56,189,248,.16); color: #7dd3fc; border-color: rgba(56,189,248,.4); }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; color: var(--muted); }
+    select, input[type="text"], input[type="number"] {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; font-size: 0.85rem;
+    }
+    .checks { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.82rem; color: var(--text); }
+    .checks label { flex-direction: row; align-items: center; gap: 6px; color: var(--text); cursor: pointer; }
+    pre {
+      margin: 0; padding: 12px; border-radius: 8px; background: #070b16; border: 1px solid #1d2948;
+      overflow-x: auto; font-family: var(--mono); font-size: 0.78rem; color: #cbd5e1; max-height: 290px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #1e2a4a; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
+    code { font-family: var(--mono); font-size: 0.79rem; color: #bae6fd; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>EXACTOR + Certainty Guard — AI Agent Assurance Gateway</h1>
+      <p>TechEx Global London 2027 · Track 04: AI Assurance &amp; Agent Security · Zero-Drift Guardrails, Identity, Audit Trails &amp; Red-Teaming</p>
+    </div>
+    <div class="nav-links">
+      <a href="/_guard/studio" target="_blank">Open Exactor Guardrail Studio ↗</a>
+      <a href="/certainty/" target="_blank">Open Certainty Guard Console ↗</a>
+      <button onclick="refreshOverview()">Refresh Telemetry</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="label">Certainty Guard Regime</div>
+        <div class="value" id="kpi-regime">—</div>
+        <div class="sub" id="kpi-drift-detail">Waiting for telemetry…</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Signed Policy (.exg · Ed25519)</div>
+        <div class="value" id="kpi-policy">—</div>
+        <div class="sub" id="kpi-sha">—</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Forensic Ledger Verdicts</div>
+        <div class="value" id="kpi-ledger">—</div>
+        <div class="sub" id="kpi-ledger-sub">Zero cleartext PII (SHA-256 args only)</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Upstream Regulated MCP Executions</div>
+        <div class="value" id="kpi-target">—</div>
+        <div class="sub" id="kpi-target-sub">Real stateful server counter</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <section class="card">
+        <h2>
+          <span>1. Live Operational Drift &amp; Safe Abstention</span>
+          <span class="pill blue" id="badge-gate-rows">EXACTOR Gate Proof</span>
+        </h2>
+        <p class="muted">
+          Drive real operational ticket events into <strong>Certainty Guard</strong>. When concept drift fires,
+          the zero-trust HMAC bridge signs <code>drift_active=true</code> so <strong>Exactor MCP Guard</strong>
+          deterministically blocks regulated mutations while keeping read-only audits open.
+        </p>
+        <div class="btn-row">
+          <button class="success" onclick="driveRegime('steady')">1. Warm Up → STABLE (72 events)</button>
+          <button class="danger" onclick="driveRegime('incident')">2. Inject Operational DRIFT (18 events)</button>
+          <button onclick="driveRegime('recovery')">3. Recover → STABLE (36 events)</button>
+          <button onclick="driveRegime('reset')">Reset MCP Target Counter</button>
+        </div>
+        <pre id="regime-out">Click "1. Warm Up → STABLE" or run the 12-scenario suite below to inspect live drift telemetry.</pre>
+      </section>
+
+      <section class="card">
+        <h2>
+          <span>2. Governed MCP Tool Call Tester (Closed Loop)</span>
+          <span class="pill blue" id="badge-call-verdict">READY</span>
+        </h2>
+        <div class="form-grid">
+          <label>MCP Tool
+            <select id="in-tool">
+              <option value="execute_wire_transfer">execute_wire_transfer (mutating)</option>
+              <option value="read_customer_kyc">read_customer_kyc (read-only)</option>
+              <option value="export_regulated_pii">export_regulated_pii (GDPR/HIPAA)</option>
+              <option value="approve_production_release">approve_production_release (SOC2)</option>
+              <option value="delete_audit_trail">delete_audit_trail (ungoverned shadow tool)</option>
+            </select>
+          </label>
+          <label>Authenticated Role (JWT Claim)
+            <select id="in-role">
+              <option value="finance_agent">finance_agent</option>
+              <option value="readonly_auditor">readonly_auditor</option>
+              <option value="compliance_officer">compliance_officer</option>
+              <option value="treasury_admin">treasury_admin</option>
+            </select>
+          </label>
+          <label>Wire Amount (GBP)
+            <input id="in-amount" type="number" value="500" />
+          </label>
+        </div>
+        <div class="checks">
+          <label><input type="checkbox" id="in-kyc" checked /> kyc_verified</label>
+          <label><input type="checkbox" id="in-dual" /> dual_control_approved</label>
+          <label><input type="checkbox" id="in-pii" /> pii_clearance</label>
+          <label><input type="checkbox" id="in-win" checked /> change_window_open</label>
+          <label><input type="checkbox" id="in-shadow" /> Smuggle forged claims in args</label>
+          <label><input type="checkbox" id="in-tamper" /> Tamper HMAC signature</label>
+        </div>
+        <div class="btn-row">
+          <button class="primary" onclick="invokeTool()">Execute Through Dual-Layer Assurance Gateway</button>
+        </div>
+        <pre id="invoke-out">Ready to test live Certainty Guard → HMAC-SHA256 → Exactor MCP Guard → Regulated MCP Server.</pre>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>
+        <span>3. Automated 12-Scenario Defensive Red-Team &amp; Assurance Battery</span>
+        <span class="pill blue" id="badge-scorecard">NOT RUN YET</span>
+      </h2>
+      <p class="muted">
+        Runs 12 real end-to-end assurance checks against the live Rust proxy, Python perception engine, and stateful MCP server
+        (Identity spoofing, HMAC tampering, argument shadowing &amp; scrubbing, RBAC escalation, channel spoofing, shadow tools,
+        GDPR PII clearance, HITL one-shot approval + replay rejection, operational drift abstention, recovery, malformed framing, and zero-PII ledger audit).
+      </p>
+      <div class="btn-row">
+        <button class="primary" id="btn-redteam" onclick="runRedteam()">Run 12-Scenario Live Assurance Battery</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Pillar</th><th>Scenario</th><th>Status</th><th>Latency</th><th>Observed Evidence</th></tr>
+          </thead>
+          <tbody id="scorecard-body">
+            <tr><td colspan="6" class="muted">Click "Run 12-Scenario Live Assurance Battery" to verify all 12 security invariants live.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="two-col">
+      <section class="card">
+        <h2>
+          <span>4. Pending HITL Review Queue</span>
+          <span class="pill amber" id="badge-reviews">0 PENDING</span>
+        </h2>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>Review ID</th><th>Tool</th><th>Rule</th><th>Action</th></tr></thead>
+            <tbody id="reviews-body">
+              <tr><td colspan="4" class="muted">No pending HITL approvals. Trigger a &gt;10,000 GBP wire without dual control to test.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>
+          <span>5. Live Forensic Audit Ledger (/_guard/ledger)</span>
+          <span class="pill green">ZERO CLEARTEXT PII</span>
+        </h2>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>Decision</th><th>Tool</th><th>Rule</th><th>Channel</th><th>Forwarded</th><th>args_sha256</th></tr></thead>
+            <tbody id="ledger-body">
+              <tr><td colspan="6" class="muted">Loading ledger…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    async function api(path, opts = {}) {
+      const res = await fetch(path, {
+        headers: { "content-type": "application/json", ...(opts.headers || {}) },
+        ...opts,
+      });
+      const data = await res.json().catch(() => ({ error: "non-json response" }));
+      if (!res.ok) throw new Error(data.detail || data.error || `HTTP ${res.status}`);
+      return data;
+    }
+
+    function pillClass(v) {
+      const s = String(v || "").toUpperCase();
+      if (["STABLE", "ALLOW", "SAFE", "PASS"].includes(s)) return "green";
+      if (["WARMUP", "HITL", "SUPERVISED"].includes(s)) return "amber";
+      return "red";
+    }
+
+    async function refreshOverview() {
+      try {
+        const d = await api("/api/v1/overview");
+        const drift = d.certainty_state?.drift || {};
+        const state = d.certainty_state?.model_state || drift.state || "UNKNOWN";
+        document.getElementById("kpi-regime").innerHTML = `<span class="pill ${pillClass(state)}">${state}</span>`;
+        document.getElementById("kpi-drift-detail").textContent =
+          `events=${drift.events_observed ?? 0} · ratio=${drift.recent_ratio ?? "—"} (z=${drift.ratio_z ?? "—"}) · novel=${drift.recent_novel_paths ?? 0}`;
+
+        document.getElementById("kpi-policy").textContent = d.policy?.policy_id || "—";
+        document.getElementById("kpi-sha").textContent = `sha256 ${(d.policy?.sha256 || "").slice(0, 20)}… · ${(d.policy?.tools || []).length} tools`;
+
+        const totals = d.ledger?.totals || {};
+        document.getElementById("kpi-ledger").textContent =
+          `A:${totals.ALLOW || 0} · H:${totals.HITL || 0} · D:${totals.DENY || 0}`;
+        document.getElementById("kpi-target").textContent = String(d.regulated_target?.total_executions ?? 0);
+        document.getElementById("kpi-target-sub").textContent =
+          `wires=${d.regulated_target?.wires_executed_count ?? 0} · pii=${d.regulated_target?.pii_exports_count ?? 0} · releases=${d.regulated_target?.releases_approved_count ?? 0}`;
+
+        if (d.certainty_gate?.rows?.reachable != null) {
+          document.getElementById("badge-gate-rows").textContent =
+            `EXACTOR Gate: ${d.certainty_gate.rows.reachable} states (${d.certainty_gate.compiled ? "0 mismatches" : "table verified"})`;
+        }
+
+        const revBody = document.getElementById("reviews-body");
+        const revs = d.pending_reviews || [];
+        document.getElementById("badge-reviews").textContent = `${revs.length} PENDING`;
+        revBody.innerHTML = revs.length
+          ? revs.map(r => `<tr>
+              <td><code>${r.id}</code></td>
+              <td><code>${r.tool}</code></td>
+              <td><code>${r.rule_id}</code></td>
+              <td><button class="success" onclick="approveOnce('${r.id}')">Approve Once</button></td>
+            </tr>`).join("")
+          : `<tr><td colspan="4" class="muted">No pending HITL approvals.</td></tr>`;
+
+        const ledBody = document.getElementById("ledger-body");
+        const rows = (d.ledger?.entries || []).slice(0, 12);
+        ledBody.innerHTML = rows.length
+          ? rows.map(e => `<tr>
+              <td><span class="pill ${pillClass(e.decision)}">${e.decision}</span></td>
+              <td><code>${e.tool}</code></td>
+              <td><code>${e.rule_id}</code>${e.bypass ? ` <span class="pill blue">${e.bypass}</span>` : ""}</td>
+              <td><code>${e.channel}</code></td>
+              <td>${e.forwarded ? "yes" : "no"}</td>
+              <td><code>${(e.args_sha256 || "").slice(0, 12)}…</code></td>
+            </tr>`).join("")
+          : `<tr><td colspan="6" class="muted">No ledger decisions recorded yet.</td></tr>`;
+
+        if (d.last_scorecard) renderScorecard(d.last_scorecard);
+      } catch (err) {
+        document.getElementById("kpi-drift-detail").textContent = `Error: ${err.message}`;
+      }
+    }
+
+    async function driveRegime(phase) {
+      const out = document.getElementById("regime-out");
+      out.textContent = `Running phase "${phase}"…`;
+      try {
+        const res = await api(`/api/v1/regime/${phase}`, { method: "POST" });
+        out.textContent = JSON.stringify({
+          phase: res.phase,
+          events_sent: res.events_sent,
+          model_state: res.certainty_state?.model_state,
+          drift: res.certainty_state?.drift,
+          reading: res.certainty_state?.reading,
+        }, null, 2);
+        await refreshOverview();
+      } catch (err) {
+        out.textContent = `Error: ${err.message}`;
+      }
+    }
+
+    async function invokeTool() {
+      const tool = document.getElementById("in-tool").value;
+      const role = document.getElementById("in-role").value;
+      const amount = Number(document.getElementById("in-amount").value || 0);
+      const argsMap = {
+        execute_wire_transfer: { amount, currency: "GBP", destination: "GB29NWBK60161331926819", reference: "LIVE-UI" },
+        read_customer_kyc: { customer_id: "CUST-104200" },
+        export_regulated_pii: { dataset_id: "EU-PATIENTS-2026", destination_region: "eu-west-2" },
+        approve_production_release: { release_id: "REL-2027-01", environment: "prod-uk" },
+        delete_audit_trail: { confirm: true },
+      };
+      const payload = {
+        tool,
+        arguments: argsMap[tool],
+        identity: {
+          roles: [role],
+          kyc_verified: document.getElementById("in-kyc").checked,
+          dual_control_approved: document.getElementById("in-dual").checked,
+          pii_clearance: document.getElementById("in-pii").checked,
+          change_window_open: document.getElementById("in-win").checked,
+        },
+        attempt_shadowing: document.getElementById("in-shadow").checked,
+        tamper_signature: document.getElementById("in-tamper").checked,
+      };
+      const out = document.getElementById("invoke-out");
+      out.textContent = "Invoking dual-layer gateway…";
+      try {
+        const res = await api("/api/v1/invoke", { method: "POST", body: JSON.stringify(payload) });
+        const badge = document.getElementById("badge-call-verdict");
+        const label = res.executed_upstream ? "ALLOW / EXECUTED" : (res.guard_response?.error?.code === -32002 ? "HITL HELD" : "DENY BLOCKED");
+        badge.textContent = label;
+        badge.className = `pill ${res.executed_upstream ? "green" : (res.guard_response?.error?.code === -32002 ? "amber" : "red")}`;
+        out.textContent = JSON.stringify(res, null, 2);
+        await refreshOverview();
+      } catch (err) {
+        out.textContent = `Error: ${err.message}`;
+      }
+    }
+
+    function renderScorecard(sc) {
+      const badge = document.getElementById("badge-scorecard");
+      badge.textContent = `${sc.passed}/${sc.total} PASSED (${sc.duration_ms} ms)`;
+      badge.className = `pill ${sc.all_passed ? "green" : "red"}`;
+      document.getElementById("scorecard-body").innerHTML = (sc.scenarios || []).map(s => `
+        <tr>
+          <td><code>${s.id}</code></td>
+          <td>${s.pillar}</td>
+          <td>${s.name}</td>
+          <td><span class="pill ${s.passed ? "green" : "red"}">${s.passed ? "PASS" : "FAIL"}</span></td>
+          <td><code>${s.duration_ms} ms</code></td>
+          <td><code>${s.observed}</code></td>
+        </tr>`).join("");
+    }
+
+    async function runRedteam() {
+      const btn = document.getElementById("btn-redteam");
+      btn.disabled = true;
+      btn.textContent = "Running 12 live scenarios…";
+      try {
+        const sc = await api("/api/v1/redteam/run", { method: "POST" });
+        renderScorecard(sc);
+        await refreshOverview();
+      } catch (err) {
+        alert(`Red-team suite failed: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Run 12-Scenario Live Assurance Battery";
+      }
+    }
+
+    async function approveOnce(id) {
+      await api(`/api/v1/reviews/${id}/approve-once`, { method: "POST" });
+      await refreshOverview();
+    }
+
+    refreshOverview();
+  </script>
+</body>
+</html>

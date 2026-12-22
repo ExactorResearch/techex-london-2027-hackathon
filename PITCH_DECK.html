@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EXACTOR + Certainty Guard — TechEx Global London 2027 Pitch Deck</title>
+  <style>
+    @page { size: 13.333in 7.5in; margin: 0; }
+    :root {
+      --bg: #080d1a;
+      --card: #10192e;
+      --border: #23345e;
+      --text: #eef3fb;
+      --muted: #93a6cb;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #03060c; color: var(--text); font-family: var(--sans); }
+    .print-bar {
+      position: sticky; top: 0; z-index: 10; background: #0d1528; border-bottom: 1px solid var(--border);
+      padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem;
+    }
+    .print-bar button {
+      background: #0284c7; color: #fff; border: 1px solid #38bdf8; border-radius: 6px; padding: 6px 14px;
+      font-weight: 600; cursor: pointer;
+    }
+    @media print { .print-bar { display: none; } body { background: var(--bg); } .slide { margin: 0 !important; box-shadow: none !important; border-radius: 0 !important; } }
+    .slide {
+      width: 13.333in; height: 7.5in; margin: 18px auto; padding: 0.65in 0.8in;
+      background: radial-gradient(circle at 90% 10%, #132347 0%, var(--bg) 55%);
+      border: 1px solid var(--border); border-radius: 12px; page-break-after: always;
+      display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden;
+    }
+    .kicker { font-family: var(--mono); font-size: 0.82rem; color: var(--accent); letter-spacing: .12em; text-transform: uppercase; }
+    h1 { font-size: 2.8rem; line-height: 1.12; margin: 14px 0 12px; }
+    h2 { font-size: 2.0rem; line-height: 1.18; margin: 8px 0 18px; }
+    p.lead { font-size: 1.18rem; color: var(--muted); max-width: 9.5in; margin: 0; line-height: 1.5; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .box {
+      background: rgba(16,25,46,.92); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px;
+    }
+    .box h3 { margin: 0 0 8px; font-size: 1.08rem; color: #fff; }
+    .box p, .box li { margin: 0; font-size: 0.94rem; color: var(--muted); line-height: 1.48; }
+    .box ul { padding-left: 18px; margin: 6px 0 0; display: grid; gap: 6px; }
+    .metric { font-family: var(--mono); font-size: 2.1rem; font-weight: 800; color: var(--accent); margin-bottom: 6px; }
+    .metric.green { color: var(--green); }
+    .metric.amber { color: var(--amber); }
+    .metric.red { color: var(--red); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--accent); font-family: var(--mono); font-size: 0.78rem; text-transform: uppercase; }
+    code { font-family: var(--mono); color: #bae6fd; background: rgba(56,189,248,.1); padding: 2px 6px; border-radius: 4px; font-size: 0.85em; }
+    .flow {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; align-items: stretch; margin-top: 12px;
+    }
+    .node {
+      background: #0d1730; border: 1px solid #2b447a; border-radius: 10px; padding: 16px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .node .step { font-family: var(--mono); font-size: 0.75rem; color: var(--accent); }
+    .node .title { font-weight: 700; font-size: 0.98rem; margin: 6px 0; }
+    .node .desc { font-size: 0.82rem; color: var(--muted); }
+    .footer {
+      display: flex; justify-content: space-between; font-family: var(--mono); font-size: 0.76rem; color: var(--muted);
+      border-top: 1px solid rgba(35,52,94,.6); padding-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="print-bar">
+    <span><strong>TechEx Global London 2027 — Pitch Deck (10 Slides)</strong> · Use Ctrl+P → Save as PDF (Background graphics ON) for lablab.build upload</span>
+    <button onclick="window.print()">Export PDF / Print</button>
+  </div>
+
+  <!-- SLIDE 1 -->
+  <section class="slide">
+    <div>
+      <div class="kicker">TechEx Global London Hackathon 2027 · Track 04: AI Assurance &amp; Agent Security</div>
+      <h1>EXACTOR + Certainty Guard:<br/>Zero-Drift Assurance Gateway for Regulated AI Agents</h1>
+      <p class="lead">
+        Deterministic algebraic MCP guardrails, zero-trust HMAC-SHA256 identity hydration, unsupervised operational drift abstention,
+        zero-PII forensic audit trails, and live 12-scenario defensive red-teaming — 100% self-hosted inside the enterprise boundary.
+      </p>
+    </div>
+    <div class="grid-4">
+      <div class="box"><div class="metric green">100%</div><p>Equivalence proof over all reachable policy states (minimized ESOP cone cover)</p></div>
+      <div class="box"><div class="metric">Ed25519</div><p>Offline-signed policy artifacts + HMAC-SHA256 out-of-band identity claims</p></div>
+      <div class="box"><div class="metric amber">288 States</div><p>Certainty Guard autonomy gate compiled &amp; verified with 0 mismatches</p></div>
+      <div class="box"><div class="metric green">12 / 12</div><p>Live defensive red-team assurance checks verified on a real stateful MCP server</p></div>
+    </div>
+    <div class="footer"><span>EXACTOR Research · Track 04: AI Assurance &amp; Agent Security</span><span>Slide 1 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 2 -->
+  <section class="slide">
+    <div>
+      <div class="kicker">The Enterprise Problem</div>
+      <h2>Why "LLM-as-a-Judge" Breaks in Regulated Industries</h2>
+      <div class="grid-2">
+        <div class="box">
+          <h3>1. Probabilistic Guardrails Cannot Pass Audits</h3>
+          <p>Prompt-based judges cannot prove the absence of contradictory rules, shadowed denies, or fail-open fallbacks required by EU AI Act, DORA, SOC2, and SOX auditors.</p>
+        </div>
+        <div class="box">
+          <h3>2. Prompt Injection Becomes Privilege Escalation</h3>
+          <p>When tool guardrails trust arguments supplied by the model (<code>kyc_verified: true</code>), an attacker in untrusted context can forge approvals directly in MCP tool calls.</p>
+        </div>
+        <div class="box">
+          <h3>3. Static Rules Ignore Operational Drift</h3>
+          <p>Even with valid credentials, an autonomous agent should abstain from mutating production or moving funds the moment workflow behaviour collapses into an incident regime.</p>
+        </div>
+        <div class="box">
+          <h3>4. Audit Logs Create Secondary PII Exposure</h3>
+          <p>Recording raw MCP arguments leaks IBANs and patient data into SIEM logs (GDPR/HIPAA risk), while dropping receipts destroys forensic traceability.</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>Problem Statement · Regulated Banking, Healthcare &amp; Critical Infrastructure</span><span>Slide 2 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 3 -->
+  <section class="slide">
+    <div>
+      <div class="kicker">Dual-Layer Architecture</div>
+      <h2>Separating Perception from Deterministic Enforcement</h2>
+      <p class="lead">Unsupervised behavioural drift feeds cryptographically signed truth claims into a Rust algebraic circuit — zero LLM judges on the hot path.</p>
+      <div class="flow">
+        <div class="node">
+          <div class="step">STEP 1 · MCP CALL</div>
+          <div class="title">AI Agent / Client</div>
+          <div class="desc">Sends JSON-RPC 2.0 <code>tools/call</code> (wire transfer, PII export, release, KYC read).</div>
+        </div>
+        <div class="node">
+          <div class="step">STEP 2 · PERCEPTION</div>
+          <div class="title">Certainty Guard</div>
+          <div class="desc">Measures compression collapse (z-score) &amp; novel paths → <code>SAFE</code> / <code>SUPERVISED</code> / <code>BLOCKED</code>.</div>
+        </div>
+        <div class="node">
+          <div class="step">STEP 3 · IDENTITY</div>
+          <div class="title">HMAC-SHA256 Bridge</div>
+          <div class="desc">Signs out-of-band roles, KYC, dual-control &amp; <code>drift_active</code> in <code>x-exactor-context</code>.</div>
+        </div>
+        <div class="node">
+          <div class="step">STEP 4 · GUARDRAIL</div>
+          <div class="title">Exactor MCP Guard</div>
+          <div class="desc">Rust proxy verifies Ed25519 <code>.exg</code> + HMAC, scrubs shadowed args, evaluates ESOP cone in µs.</div>
+        </div>
+        <div class="node">
+          <div class="step">STEP 5 · PROOF</div>
+          <div class="title">Ledger &amp; HITL</div>
+          <div class="desc">Logs <code>args_sha256</code> (0 PII), holds HITL in Review Queue, relays only proven-safe calls.</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>Architecture · Zero External Traffic Proxying · 100% Sovereign</span><span>Slide 3 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 4 -->
+  <section class="slide">
+    <div>
+      <div class="kicker">Pillar 1 · Guardrails</div>
+      <h2>Algebraic Policies with Mathematical Equivalence Proofs</h2>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Pre-Deployment Static Verification (<code>check</code>)</h3>
+          <ul>
+            <li>Analyzes all 16 rules across 5 regulated tools before compilation.</li>
+            <li>Detects dead rules, identical conflicting conditions, and shadowed precedence with exact UNSAT cores.</li>
+            <li>Blocks CI/CD automatically if any contradiction exists.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Compiled Circuit &amp; Offline Ed25519 Signing</h3>
+          <ul>
+            <li>Compiles into <code>minimized_cone_cube_cover</code> (<code>.exg</code> artifact).</li>
+            <li>Proves <code>equivalence: PASSED over 100 states</code> and <code>fail-closed: PASSED</code>.</li>
+            <li>Sidecar refuses to boot or hot-reload unsigned/tampered policies under <code>--pubkey</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>Pillar 1: Guardrails · policies/regulated-treasury-assurance-v1.yaml</span><span>Slide 4 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 5 -->
+  <section class="slide">
+    <div>
+      <div class="kicker">Pillar 2 · Identity</div>
+      <h2>Zero-Trust Identity Hydration &amp; Anti-Shadowing</h2>
+      <div class="grid-3">
+        <div class="box">
+          <h3>Out-of-Band HMAC-SHA256</h3>
+          <p><code>x-exactor-context</code> + <code>x-exactor-context-signature</code> carry verified JWT roles, KYC status, PII clearance, and drift flags that the LLM cannot read or forge.</p>
+        </div>
+        <div class="box">
+          <h3>Argument Shadowing Defense</h3>
+          <p>Variables declared in <code>trusted_context</code> never resolve from tool arguments. A smuggled <code>{"kyc_verified": true}</code> is ignored and fails closed.</p>
+        </div>
+        <div class="box">
+          <h3>Automatic Upstream Scrubbing</h3>
+          <p>Even on allowed calls, reserved trusted keys are stripped from forwarded arguments and recorded in the ledger's <code>scrubbed</code> field before reaching the MCP server.</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>Pillar 2: Identity · Verified by RT-01, RT-02, RT-03, RT-04</span><span>Slide 5 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 6 -->
+  <section class="slide">
+    <div>
+      <div class="kicker">Pillar 3 · Safe Abstention under Drift</div>
+      <h2>Closed-Loop Operational Drift Containment (Certainty Guard)</h2>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Unsupervised Regime Shift Detection</h3>
+          <ul>
+            <li>Tracks semantic compression ratio (z-scored against project baseline) + never-before-seen workflow paths.</li>
+            <li>During an unannounced incident: compression drops <strong>−30.6% (z = −3.05)</strong> with <strong>4 novel paths</strong> → regime flips <code>STABLE → DRIFT</code>.</li>
+            <li>Bridge signs <code>drift_active=true</code> → Rust guardrail blocks wires via <code>WIRE_DRIFT_ABSTENTION_DENY</code> while keeping read-only KYC audits <code>ALLOW</code>.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Compiled Autonomy Gate (288 States · 0 Mismatches)</h3>
+          <ul>
+            <li>Certainty Guard enumerates all 512 combinations of its 9 inputs (288 reachable), minimizes each tier with EXACTOR, and re-verifies every row.</li>
+            <li>Mathematically proves read-only actions can never be vetoed while mutating actions outside certified islands escalate to <code>SUPERVISED → HITL</code>.</li>
+            <li>When workflow recovers into a certified island, autonomy restores automatically without manual threshold hacks.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>Pillar 3: Safe Abstention · Verified by RT-09 &amp; RT-10</span><span>Slide 6 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 7 -->
+  <section class="slide">
+    <div>
+      <div class="kicker">Pillar 4 · Audit Trails &amp; Guardrail Studio</div>
+      <h2>Zero-PII Forensic Ledger &amp; Embedded <code>/_guard/studio</code></h2>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Tamper-Evident Zero-PII Ledger (<code>/_guard/ledger</code>)</h3>
+          <ul>
+            <li>Logs <code>decision</code>, <code>rule_id</code>, <code>artifact_sha256</code>, <code>signed</code>, <code>eval_ns</code>, <code>forwarded</code>, <code>scrubbed</code>, and <code>bypass</code>.</li>
+            <li>Stores only 64-hex <code>args_sha256</code> — zero cleartext IBANs, customer IDs, or patient datasets.</li>
+            <li>Rejects <code>SIMULATOR</code> channel spoofing on proxied traffic (downgraded to <code>EXTERNAL_MCP</code>).</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Interactive Guardrail Studio (<code>/_guard/studio</code>)</h3>
+          <ul>
+            <li>Single HTML document embedded directly inside the Rust binary (works air-gapped).</li>
+            <li>Lets compliance teams simulate policy drafts, inspect per-literal truth evaluations and <code>input_mask_hex</code>, and never pollutes the production audit ledger.</li>
+            <li>Integrated HITL Review Queue with deterministic rule suggestions and single-use <code>approve_once</code> tokens that reject replays.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>Pillar 4: Audit Trails · Verified by RT-05, RT-08 &amp; RT-12</span><span>Slide 7 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 8 -->
+  <section class="slide">
+    <div>
+      <div class="kicker">Live Proof · Automated Defensive Red-Teaming</div>
+      <h2>12-Scenario Live Assurance Scorecard (Zero Mocks)</h2>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Pillar</th><th>Adversarial / Compliance Scenario</th><th>Verified Enforcement</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>RT-01/02</code></td><td>Identity</td><td>Missing context header &amp; forged HMAC-SHA256 signature</td><td><code>-32001 CONTEXT_UNAVAILABLE</code> (0 upstream calls)</td></tr>
+          <tr><td><code>RT-03/04</code></td><td>Identity</td><td>Argument shadowing (forged KYC/dual-control) &amp; RBAC escalation</td><td><code>WIRE_UNVERIFIED_KYC_DENY</code> / <code>WIRE_READONLY_DENY</code> + scrubbed args</td></tr>
+          <tr><td><code>RT-05/12</code></td><td>Audit Trail</td><td><code>SIMULATOR</code> channel spoofing &amp; zero-cleartext-PII ledger audit</td><td>Forced to <code>EXTERNAL_MCP</code>; 64-hex <code>args_sha256</code>, 0 cleartext PII</td></tr>
+          <tr><td><code>RT-06/07</code></td><td>Guardrails</td><td>Ungoverned destructive shadow tool &amp; GDPR PII export w/o clearance</td><td><code>UNKNOWN_TOOL</code> &amp; <code>PII_NO_CLEARANCE_DENY</code> (0 executions)</td></tr>
+          <tr><td><code>RT-08</code></td><td>HITL</td><td>&gt;10,000 GBP wire held → human <code>approve_once</code> → second replay</td><td>Executes exactly once (<code>oneshot</code>), second replay blocked</td></tr>
+          <tr><td><code>RT-09/10</code></td><td>Abstention</td><td>Operational drift incident → recovery into certified island</td><td>Drift blocks wires / allows reads; recovery restores <code>HITL</code> &amp; <code>ALLOW</code></td></tr>
+          <tr><td><code>RT-11</code></td><td>Hardening</td><td>Malformed JSON-RPC framing (invalid JSON, scalars, empty, batch)</td><td>HTTP 400 (<code>-32700/-32600</code>); enforcement intact post-storm</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="footer"><span>Live Verification · redteam/assurance_runner.py against 4 real services</span><span>Slide 8 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 9 -->
+  <section class="slide">
+    <div>
+      <div class="kicker">Regulated Enterprise Readiness &amp; TechEx Connect Value</div>
+      <h2>Built for Compliance Buyers: Banking, Healthcare &amp; Cloud</h2>
+      <div class="grid-3">
+        <div class="box">
+          <h3>EU AI Act (Arts. 9, 12, 14)</h3>
+          <p>Continuous drift risk monitoring (Art. 9), tamper-evident zero-PII record-keeping (Art. 12), and deterministic human-in-the-loop oversight with single-use approvals (Art. 14).</p>
+        </div>
+        <div class="box">
+          <h3>EU DORA · SOX · AML</h3>
+          <p>Enforces dual control on high-value wires, halts autonomous financial actions during operational anomalies, and runs 100% sovereign inside the bank's VPC.</p>
+        </div>
+        <div class="box">
+          <h3>GDPR · HIPAA · SOC2</h3>
+          <p>Gates regulated PII exports on explicit clearance, eliminates PII leakage from audit ledgers, and deploys as a drop-in Rust binary, sidecar, or Docker container.</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>Enterprise Go-to-Market · Sovereign Self-Hosted Edge + Optional Cloud Synthesis</span><span>Slide 9 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 10 -->
+  <section class="slide">
+    <div>
+      <div class="kicker">Try It Live · Open-Source &amp; Reproducible</div>
+      <h2>One Command to Run. One Container to Deploy.</h2>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Live Surfaces Included</h3>
+          <ul>
+            <li><strong>Executive Assurance Console:</strong> <code>/</code> (Regime driver + Governed tester + 12/12 Red-Team button + HITL queue)</li>
+            <li><strong>Exactor Guardrail Studio:</strong> <code>/_guard/studio</code> (Native Rust simulator + cone proofs + ledger)</li>
+            <li><strong>Certainty Guard Console:</strong> <code>/certainty/</code> (Drift telemetry + islands + 288-state gate proof)</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Reproducible Deployment</h3>
+          <ul>
+            <li><strong>Local:</strong> <code>python scripts/launch_demo.py</code></li>
+            <li><strong>Automated Proof:</strong> <code>python -m pytest tests/test_assurance_stack.py -v</code></li>
+            <li><strong>Cloud Container:</strong> <code>docker compose -f deploy/docker-compose.yml up --build</code></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>EXACTOR Research · TechEx Global London Hackathon 2027 · Track 04</span><span>Slide 10 / 10</span></div>
+  </section>
+</body>
+</html>

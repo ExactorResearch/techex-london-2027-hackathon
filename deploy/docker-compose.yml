@@ -1,0 +1,18 @@
+services:
+  assurance-demo:
+    build:
+      context: ../..
+      dockerfile: techex-london-2027-hackathon/deploy/Dockerfile
+    ports:
+      - "8090:8090"
+    environment:
+      - PORT=8090
+      - EXACTOR_GUARD_CONTEXT_SECRET=${EXACTOR_GUARD_CONTEXT_SECRET:-techex-demo-context-secret}
+      - EXACTOR_GUARD_TOKEN=${EXACTOR_GUARD_TOKEN:-techex-demo-guard-token}
+      - USE_ENTERPRISE_STACK=0
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health').read()"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped

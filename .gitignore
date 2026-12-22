@@ -1,0 +1,15 @@
+# Runtime artifacts, ephemeral keys, local ledgers and DBs (never commit secrets)
+runtime_data/
+*.seed.hex
+*.db
+*.db-shm
+*.db-wal
+*.jsonl
+out/
+
+# Python / Node / IDE caches
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
+.env
