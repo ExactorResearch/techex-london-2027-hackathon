@@ -531,17 +531,10 @@ python scripts/verify_submission.py</pre>
         <ol>
           <li><strong>Declare your MCP tools in YAML:</strong> Copy <code>policies/regulated-treasury-assurance-v1.yaml</code> and list the exact tool names of your MCP server with their <code>ALLOW</code>, <code>HITL</code>, and <code>DENY</code> rules. Any undeclared tool fails closed (<code>UNKNOWN_TOOL</code>). Validate drafts dry-run in <a href="/config" style="color:var(--primary)">/config</a>.</li>
           <li><strong>Compile &amp; sign with Ed25519:</strong> <code>exactor-mcp-guard</code> compiles your YAML into a verified <code>.exg</code> artifact signed with your Ed25519 key (see <code>prepare_signed_artifact</code> in <code>scripts/launch_demo.py</code>).</li>
-          <li><strong>Point <code>--upstream</code> to your existing MCP server:</strong>
-            <pre>exactor-mcp-guard run \
-  --transport http \
-  --listen 127.0.0.1:8091 \
-  --upstream http://127.0.0.1:&lt;YOUR_MCP_PORT&gt;/mcp \
-  --artifact runtime_data/your-policy.exg \
-  --pubkey runtime_data/your-key.pub.hex \
-  --mode enforce \
-  --guard-token &lt;TOKEN&gt; \
-  --context-secret &lt;HMAC_SECRET&gt; \
-  --audit-log runtime_data/decision_ledger.jsonl</pre>
+          <li><strong>Launch in 1 command with <code>--target-url</code> pointing to your existing MCP server:</strong>
+            <pre>python scripts/launch_demo.py \
+  --target-url http://127.0.0.1:&lt;YOUR_MCP_PORT&gt;/mcp \
+  --policy path/to/your-policy.yaml</pre>
             Also update <code>READ_ONLY_TOOLS</code> in <code>bridge/assurance_gateway.py</code> with your read-only tool names so Certainty Guard keeps reads open during <code>DRIFT</code> while halting mutations.
           </li>
           <li><strong>Point your AI client to <code>http://127.0.0.1:8090/mcp</code>:</strong> Connect Cursor, Claude Desktop, VS Code, or your agent SDK to the gateway URL instead of your private MCP port.</li>

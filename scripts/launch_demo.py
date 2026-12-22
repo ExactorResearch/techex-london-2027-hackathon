@@ -117,6 +117,7 @@ class DemoStack:
         context_secret: str = "techex-demo-context-secret",
         guard_token: str = "techex-demo-guard-token",
         policy_path: Path = DEFAULT_POLICY,
+        target_url: str | None = None,
     ) -> None:
         self.gateway_port = gateway_port
         self.guard_port = guard_port
@@ -127,6 +128,7 @@ class DemoStack:
         self.context_secret = context_secret
         self.guard_token = guard_token
         self.policy_path = policy_path
+        self.target_url = target_url.rstrip("/") if target_url else None
         self.procs: list[subprocess.Popen[Any]] = []
         self.artifact_path: Path | None = None
         self.pubkey_path: Path | None = None
@@ -149,20 +151,21 @@ class DemoStack:
         base_env["PYTHONUTF8"] = "1"
         base_env["USE_ENTERPRISE_STACK"] = "0"
 
-        # 1. Regulated MCP Target Server
-        self.procs.append(
-            subprocess.Popen(
-                [
-                    sys.executable,
-                    str(ROOT_DIR / "mcp_server" / "regulated_mcp_server.py"),
-                    "--host",
-                    "127.0.0.1",
-                    "--port",
-                    str(self.target_port),
-                ],
-                env=base_env,
+        # 1. Regulated MCP Target Server (skipped if external --target-url is provided)
+        if not self.target_url:
+            self.procs.append(
+                subprocess.Popen(
+                    [
+                        sys.executable,
+                        str(ROOT_DIR / "mcp_server" / "regulated_mcp_server.py"),
+                        "--host",
+                        "127.0.0.1",
+                        "--port",
+                        str(self.target_port),
+                    ],
+                    env=base_env,
+                )
             )
-        )
 
         # 2. Certainty Guard FastAPI
         cg_env = base_env.copy()
@@ -192,6 +195,7 @@ class DemoStack:
         )
 
         # 3. Exactor MCP Guard Rust Sidecar (enforce + Ed25519 + HMAC + audit ledger)
+        upstream_mcp_url = self.target_url or f"http://127.0.0.1:{self.target_port}/mcp"
         self.procs.append(
             subprocess.Popen(
                 [
@@ -202,7 +206,7 @@ class DemoStack:
                     "--listen",
                     f"127.0.0.1:{self.guard_port}",
                     "--upstream",
-                    f"http://127.0.0.1:{self.target_port}/mcp",
+                    upstream_mcp_url,
                     "--artifact",
                     str(self.artifact_path),
                     "--pubkey",
@@ -224,7 +228,9 @@ class DemoStack:
         gw_env = base_env.copy()
         gw_env["EXACTOR_GUARD_URL"] = f"http://127.0.0.1:{self.guard_port}"
         gw_env["CERTAINTY_GUARD_URL"] = f"http://127.0.0.1:{self.certainty_port}"
-        gw_env["REGULATED_MCP_URL"] = f"http://127.0.0.1:{self.target_port}"
+        gw_env["REGULATED_MCP_URL"] = (
+            self.target_url[:-4] if (self.target_url and self.target_url.endswith("/mcp")) else (self.target_url or f"http://127.0.0.1:{self.target_port}")
+        )
         gw_env["EXACTOR_GUARD_CONTEXT_SECRET"] = self.context_secret
         gw_env["EXACTOR_GUARD_TOKEN"] = self.guard_token
         self.procs.append(
@@ -241,7 +247,8 @@ class DemoStack:
             )
         )
 
-        wait_for_http(f"http://127.0.0.1:{self.target_port}/health")
+        if not self.target_url:
+            wait_for_http(f"http://127.0.0.1:{self.target_port}/health")
         wait_for_http(f"http://127.0.0.1:{self.certainty_port}/health")
         wait_for_http(
             f"http://127.0.0.1:{self.guard_port}/_guard/policy",
@@ -268,6 +275,8 @@ def main() -> int:
     parser.add_argument("--guard-port", type=int, default=8091)
     parser.add_argument("--certainty-port", type=int, default=8092)
     parser.add_argument("--target-port", type=int, default=8093)
+    parser.add_argument("--target-url", default=None, help="Existing external MCP HTTP endpoint (e.g. http://127.0.0.1:4000/mcp)")
+    parser.add_argument("--policy", type=Path, default=DEFAULT_POLICY, help="Path to YAML policy file")
     args = parser.parse_args()
 
     stack = DemoStack(
@@ -276,13 +285,17 @@ def main() -> int:
         certainty_port=args.certainty_port,
         target_port=args.target_port,
         host=args.host,
+        policy_path=args.policy,
+        target_url=args.target_url,
     )
     stack.start()
     print(f"\n=== EXACTOR + Certainty Guard — AI Agent Assurance Demo ONLINE ===")
+    print(f"  Protected MCP Endpoint      : http://{args.host}:{args.gateway_port}/mcp")
     print(f"  Executive Assurance Console : http://{args.host}:{args.gateway_port}/")
+    print(f"  AI Agent Chat               : http://{args.host}:{args.gateway_port}/chat")
     print(f"  Exactor Guardrail Studio    : http://{args.host}:{args.gateway_port}/_guard/studio")
     print(f"  Certainty Guard Console     : http://{args.host}:{args.gateway_port}/certainty/")
-    print(f"  Press Ctrl+C to stop all 4 services cleanly.\n")
+    print(f"  Press Ctrl+C to stop services cleanly.\n")
 
     def _handle_sig(_signum: int, _frame: Any) -> None:
         raise KeyboardInterrupt
