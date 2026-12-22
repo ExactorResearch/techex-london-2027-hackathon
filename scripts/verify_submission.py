@@ -41,6 +41,8 @@ REQUIRED_FILES = [
     "bridge/assurance_gateway.py",
     "console/assurance_console.html",
     "console/docs.html",
+    "console/monitor.html",
+    "console/config.html",
     "redteam/assurance_runner.py",
     "scripts/launch_demo.py",
     "deploy/Dockerfile",
@@ -105,6 +107,9 @@ def main() -> int:
             with httpx.Client(timeout=20.0) as client:
                 assert client.get(f"{base}/").status_code == 200
                 assert client.get(f"{base}/docs").status_code == 200
+                assert client.get(f"{base}/monitor").status_code == 200
+                assert client.get(f"{base}/config").status_code == 200
+                assert client.get(f"{base}/api/v1/config").status_code == 200
                 assert client.get(f"{base}/_guard/studio").status_code == 200
                 assert client.get(f"{base}/certainty/").status_code == 200
                 scorecard = client.post(f"{base}/api/v1/redteam/run").json()

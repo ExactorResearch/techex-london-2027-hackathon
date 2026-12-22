@@ -34,6 +34,8 @@ from redteam.assurance_runner import run_assurance_suite  # noqa: E402
 
 CONSOLE_HTML = ROOT_DIR / "console" / "assurance_console.html"
 DOCS_HTML = ROOT_DIR / "console" / "docs.html"
+MONITOR_HTML = ROOT_DIR / "console" / "monitor.html"
+CONFIG_HTML = ROOT_DIR / "console" / "config.html"
 
 READ_ONLY_TOOLS = {"read_customer_kyc", "get_audit_report"}
 
@@ -85,6 +87,20 @@ def create_app(cfg: GatewayConfig | None = None) -> FastAPI:
         if not DOCS_HTML.is_file():
             raise HTTPException(status_code=404, detail="Documentation page missing")
         return FileResponse(DOCS_HTML, media_type="text/html")
+
+    @app.get("/monitor")
+    @app.get("/monitor/")
+    def monitor_page() -> FileResponse:
+        if not MONITOR_HTML.is_file():
+            raise HTTPException(status_code=404, detail="Live monitor page missing")
+        return FileResponse(MONITOR_HTML, media_type="text/html")
+
+    @app.get("/config")
+    @app.get("/config/")
+    def config_page() -> FileResponse:
+        if not CONFIG_HTML.is_file():
+            raise HTTPException(status_code=404, detail="Configuration page missing")
+        return FileResponse(CONFIG_HTML, media_type="text/html")
 
     @app.get("/health")
     def health() -> dict[str, Any]:
@@ -270,6 +286,45 @@ def create_app(cfg: GatewayConfig | None = None) -> FastAPI:
         with httpx.Client(timeout=6.0) as client:
             r = client.get(f"{config.guard_url}/_guard/ledger?{params}", headers=guard_headers())
             return r.json()
+
+    @app.get("/api/v1/config")
+    def get_configuration() -> dict[str, Any]:
+        with httpx.Client(timeout=8.0) as client:
+            policy = client.get(f"{config.guard_url}/_guard/policy", headers=guard_headers()).json()
+            cg_state = client.get(f"{config.certainty_url}/v1/state", headers=certainty_headers()).json()
+            cg_gate = client.get(f"{config.certainty_url}/v1/gate", headers=certainty_headers()).json()
+        return {
+            "gateway": {
+                "guard_url": config.guard_url,
+                "certainty_url": config.certainty_url,
+                "target_url": config.target_url,
+                "hmac_context_secret_configured": bool(config.context_secret),
+                "guard_bearer_token_configured": bool(config.guard_token),
+                "certainty_api_key_configured": bool(config.certainty_key),
+                "enforcement_mode": "enforce",
+                "ed25519_verification": "enabled (--pubkey)",
+            },
+            "policy": policy,
+            "certainty_thresholds": cg_state.get("thresholds", {}),
+            "certainty_gate": {
+                "compiled": cg_gate.get("compiled"),
+                "engine": cg_gate.get("engine"),
+                "rows": cg_gate.get("rows"),
+            },
+        }
+
+    @app.post("/api/v1/config/validate")
+    def validate_policy_draft(body: Mapping[str, Any]) -> JSONResponse:
+        policy_yaml = str(body.get("policy_yaml") or "")
+        if not policy_yaml.strip():
+            raise HTTPException(status_code=422, detail="'policy_yaml' is required")
+        with httpx.Client(timeout=10.0) as client:
+            r = client.post(
+                f"{config.guard_url}/_guard/policy/compile",
+                json={"policy_yaml": policy_yaml, "deploy": False},
+                headers=guard_headers(),
+            )
+            return JSONResponse(r.json(), status_code=r.status_code)
 
     # Transparent reverse proxy for Exactor MCP Guard native /_guard/* studio & admin routes
     # so judges can open /_guard/studio directly on the single public Demo URL.

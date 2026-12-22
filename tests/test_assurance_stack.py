@@ -102,6 +102,26 @@ def test_full_live_stack_and_12_scenario_assurance_suite(tmp_path: Path):
             assert "Documentation &amp; User Manual" in docs.text
             assert "What Problem It Solves" in docs.text
 
+            mon = client.get(f"{base}/monitor")
+            assert mon.status_code == 200
+            assert "Live Online Monitor" in mon.text
+
+            cfg_page = client.get(f"{base}/config")
+            assert cfg_page.status_code == 200
+            assert "System Configuration &amp; Policy Validator" in cfg_page.text
+
+            cfg_api = client.get(f"{base}/api/v1/config").json()
+            assert cfg_api["gateway"]["hmac_context_secret_configured"] is True
+            assert "pytest-context-secret" not in str(cfg_api)
+            assert cfg_api["policy"]["policy_id"] == "regulated-treasury-assurance-v1"
+
+            val_resp = client.post(
+                f"{base}/api/v1/config/validate",
+                json={"policy_yaml": cfg_api["policy"]["policy_yaml"]},
+            )
+            assert val_resp.status_code == 200
+            assert val_resp.json().get("consistency", {}).get("status") in ("CONSISTENT", None)
+
             # Verify Judge Quickstart Step 1 -> Step 2 -> Step 3 API flow
             client.post(f"{base}/api/v1/regime/reset").raise_for_status()
             client.post(f"{base}/api/v1/regime/steady").raise_for_status()

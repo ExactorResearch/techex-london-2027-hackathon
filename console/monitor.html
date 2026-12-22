@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Online Monitor — EXACTOR + Certainty Guard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --surface-dim: #090f15;
+      --surface: #0e141a;
+      --surface-low: #141b22;
+      --surface-container: #1a2129;
+      --surface-high: #222a33;
+      --surface-highest: #2c3540;
+      --outline-variant: #323e4a;
+      --on-surface: #e2e8f0;
+      --on-surface-variant: #94a3b8;
+      --primary: #8aebff;
+      --primary-container: #22d3ee;
+      --on-primary: #00363e;
+      --green: #34d399;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --green-border: rgba(52, 211, 153, 0.38);
+      --amber: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.38);
+      --red: #f87171;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --red-border: rgba(248, 113, 113, 0.42);
+      --sans: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 88% 0%, #102430 0%, var(--surface) 45%, var(--surface-dim) 100%);
+      color: var(--on-surface);
+      font-family: var(--sans);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .material-symbols-outlined {
+      font-family: "Material Symbols Outlined", sans-serif;
+      font-size: 18px; line-height: 1; display: inline-block; vertical-align: middle;
+    }
+    header.topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(14, 20, 26, 0.9); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--outline-variant);
+      padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #0891b2, #22d3ee); color: var(--on-primary);
+      display: grid; place-items: center; font-weight: 800; font-family: var(--mono); font-size: 0.95rem;
+    }
+    .brand h1 { margin: 0; font-size: 1.08rem; font-weight: 700; }
+    .brand p { margin: 2px 0 0; font-size: 0.8rem; color: var(--on-surface-variant); }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn, a.btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface-high); color: var(--on-surface);
+      border: 1px solid var(--outline-variant); border-radius: 8px;
+      padding: 8px 13px; font-size: 0.82rem; font-weight: 600; text-decoration: none; cursor: pointer;
+    }
+    .btn:hover, a.btn:hover { border-color: var(--primary-container); background: var(--surface-highest); }
+    .btn-primary { background: var(--primary-container); color: var(--on-primary); border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary); }
+    select {
+      background: var(--surface-dim); color: var(--on-surface);
+      border: 1px solid var(--outline-variant); border-radius: 8px; padding: 7px 10px; font-size: 0.82rem;
+    }
+
+    main { max-width: 1380px; margin: 0 auto; padding: 20px 24px 56px; display: grid; gap: 18px; }
+    .status-bar {
+      background: var(--surface-container); border: 1px solid var(--outline-variant); border-radius: 12px;
+      padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .services-grid { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .svc-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px;
+      background: var(--surface-low); border: 1px solid var(--outline-variant); font-size: 0.8rem; font-family: var(--mono);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); display: inline-block; }
+    .dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.offline { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi {
+      background: var(--surface-container); border: 1px solid var(--outline-variant); border-radius: 10px; padding: 14px 16px;
+    }
+    .kpi .label { font-size: 0.74rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--on-surface-variant); }
+    .kpi .value { font-family: var(--mono); font-size: 1.3rem; font-weight: 700; margin-top: 6px; }
+    .kpi .sub { font-size: 0.78rem; color: var(--on-surface-variant); margin-top: 4px; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 1000px) { .two-col { grid-template-columns: 1fr; } }
+    section.card {
+      background: var(--surface-container); border: 1px solid var(--outline-variant); border-radius: 14px;
+      padding: 18px; display: flex; flex-direction: column; gap: 12px;
+    }
+    section.card h2 {
+      margin: 0; font-size: 1rem; font-weight: 700;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px;
+      font-family: var(--mono); font-size: 0.73rem; font-weight: 700; text-transform: uppercase; border: 1px solid transparent;
+    }
+    .pill.green { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+    .pill.amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
+    .pill.red { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
+    .pill.blue { background: rgba(34, 211, 238, 0.14); color: var(--primary); border-color: rgba(34, 211, 238, 0.35); }
+
+    svg.spark {
+      width: 100%; height: 150px; background: var(--surface-dim);
+      border: 1px solid var(--outline-variant); border-radius: 10px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { text-align: left; padding: 8px 9px; border-bottom: 1px solid #232d38; vertical-align: top; }
+    th { color: var(--on-surface-variant); font-family: var(--mono); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    code { font-family: var(--mono); font-size: 0.78rem; color: var(--primary); background: rgba(34, 211, 238, 0.09); padding: 1px 5px; border-radius: 4px; }
+    .muted { color: var(--on-surface-variant); font-size: 0.82rem; margin: 0; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">EX</div>
+      <div>
+        <h1>Live Online Monitor</h1>
+        <p>EXACTOR + Certainty Guard — Real-Time Telemetry, Drift Stream &amp; Verdict Feed</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="btn" href="/"><span class="material-symbols-outlined">home</span> Console (/)</a>
+      <a class="btn btn-primary" href="/monitor"><span class="material-symbols-outlined">monitoring</span> Live Monitor</a>
+      <a class="btn" href="/config"><span class="material-symbols-outlined">settings</span> Config</a>
+      <a class="btn" href="/docs"><span class="material-symbols-outlined">menu_book</span> Docs</a>
+      <a class="btn" href="/_guard/studio" target="_blank"><span class="material-symbols-outlined">shield_lock</span> Studio ↗</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- LIVE POLLING & SERVICE HEALTH BAR -->
+    <section class="status-bar" aria-label="Service Health & Polling Controls">
+      <div class="services-grid">
+        <div class="svc-chip"><span class="dot" id="dot-gw"></span> Gateway (:8090)</div>
+        <div class="svc-chip"><span class="dot" id="dot-ex"></span> Exactor Guard (:8091)</div>
+        <div class="svc-chip"><span class="dot" id="dot-cg"></span> Certainty Guard (:8092)</div>
+        <div class="svc-chip"><span class="dot" id="dot-up"></span> Regulated MCP (:8093)</div>
+      </div>
+      <div class="top-actions">
+        <span class="pill green" id="poll-badge">LIVE · 2s</span>
+        <label style="font-size:0.8rem; color:var(--on-surface-variant);">
+          Refresh:
+          <select id="poll-interval" onchange="resetTimer()">
+            <option value="2000" selected>Every 2s</option>
+            <option value="5000">Every 5s</option>
+            <option value="10000">Every 10s</option>
+            <option value="0">Paused</option>
+          </select>
+        </label>
+        <button class="btn" onclick="tickMonitor()">Poll Now</button>
+      </div>
+    </section>
+
+    <!-- REAL-TIME KPI STRIP -->
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="label">Operational Regime</div>
+        <div class="value" id="m-regime">—</div>
+        <div class="sub" id="m-regime-sub">Waiting for stream…</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Compression Ratio (z-score)</div>
+        <div class="value" id="m-ratio">—</div>
+        <div class="sub" id="m-ratio-sub">Baseline vs recent window</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Guardrail Verdicts (A / H / D)</div>
+        <div class="value" id="m-verdicts">—</div>
+        <div class="sub" id="m-last-poll">Last poll: —</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Upstream Executions</div>
+        <div class="value" id="m-execs">—</div>
+        <div class="sub" id="m-execs-sub">Stateful MCP counter</div>
+      </div>
+    </div>
+
+    <!-- TELEMETRY CHARTS & DRIFT SIGNALS -->
+    <div class="two-col">
+      <section class="card">
+        <h2>
+          <span>Compression Ratio Telemetry (Live Window)</span>
+          <span class="pill blue" id="m-samples">0 SAMPLES</span>
+        </h2>
+        <p class="muted">Tracks <code>Certainty Guard</code> recent semantic compression ratio across polls (0.0 – 1.0). Sharp drops indicate operational regime drift.</p>
+        <svg class="spark" id="ratio-svg" viewBox="0 0 600 150" preserveAspectRatio="none" aria-label="Compression ratio chart"></svg>
+      </section>
+
+      <section class="card">
+        <h2>
+          <span>Drift Triggers &amp; Certified Islands</span>
+          <span class="pill blue" id="m-islands-count">0 ISLANDS</span>
+        </h2>
+        <p class="muted" id="m-reading-headline">Loading plain-language perception reading…</p>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>Signal</th><th>Observed Value</th></tr></thead>
+            <tbody id="drift-signals-body">
+              <tr><td colspan="2" class="muted">Polling perception engine…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- LIVE LEDGER STREAM + FILTER -->
+    <section class="card">
+      <h2>
+        <span>Live Forensic Audit Stream (/_guard/ledger)</span>
+        <div class="top-actions">
+          <select id="ledger-filter" onchange="tickMonitor()">
+            <option value="">All Decisions</option>
+            <option value="ALLOW">ALLOW only</option>
+            <option value="HITL">HITL only</option>
+            <option value="DENY">DENY only</option>
+          </select>
+          <span class="pill green">ZERO CLEARTEXT PII</span>
+        </div>
+      </h2>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Decision</th><th>Tool</th><th>Rule ID</th><th>Channel</th><th>Forwarded</th><th>Eval (µs)</th><th>args_sha256</th></tr></thead>
+          <tbody id="m-ledger-body">
+            <tr><td colspan="7" class="muted">Waiting for ledger stream…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const ratioHistory = [];
+    let pollTimer = null;
+
+    function pillClass(v) {
+      const s = String(v || "").toUpperCase();
+      if (["STABLE", "ALLOW", "SAFE"].includes(s)) return "green";
+      if (["WARMUP", "HITL", "SUPERVISED"].includes(s)) return "amber";
+      return "red";
+    }
+
+    function setDot(id, status) {
+      const el = document.getElementById(id);
+      el.className = "dot " + (status === "ONLINE" ? "online" : "offline");
+    }
+
+    function drawSparkline() {
+      const svg = document.getElementById("ratio-svg");
+      if (ratioHistory.length === 0) {
+        svg.innerHTML = `<text x="20" y="80" fill="#94a3b8" font-size="13" font-family="monospace">Collecting compression ratio samples…</text>`;
+        return;
+      }
+      const w = 600, h = 150, pad = 16;
+      const pts = ratioHistory.map((v, i) => {
+        const x = ratioHistory.length === 1 ? w / 2 : pad + (i / (ratioHistory.length - 1)) * (w - pad * 2);
+        const clamped = Math.max(0, Math.min(1, Number(v)));
+        const y = h - pad - clamped * (h - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      });
+      const last = ratioHistory[ratioHistory.length - 1];
+      const stroke = last < 0.62 ? "#f87171" : "#22d3ee";
+      svg.innerHTML = `
+        <line x1="0" y1="${h - pad - 0.6 * (h - pad * 2)}" x2="${w}" y2="${h - pad - 0.6 * (h - pad * 2)}" stroke="#334155" stroke-dasharray="4 4" />
+        <polyline fill="none" stroke="${stroke}" stroke-width="2.5" points="${pts.join(" ")}" />
+      `;
+    }
+
+    async function tickMonitor() {
+      try {
+        const filter = document.getElementById("ledger-filter").value;
+        const [health, ov, led] = await Promise.all([
+          fetch("/health").then(r => r.json()),
+          fetch("/api/v1/overview").then(r => r.json()),
+          fetch(`/api/v1/ledger?limit=20${filter ? `&decision=${filter}` : ""}`).then(r => r.json()),
+        ]);
+
+        setDot("dot-gw", health.gateway);
+        setDot("dot-ex", health.exactor_mcp_guard);
+        setDot("dot-cg", health.certainty_guard);
+        setDot("dot-up", health.regulated_mcp_target);
+
+        const drift = ov.certainty_state?.drift || {};
+        const state = ov.certainty_state?.model_state || drift.state || "UNKNOWN";
+        document.getElementById("m-regime").innerHTML = `<span class="pill ${pillClass(state)}">${state}</span>`;
+        document.getElementById("m-regime-sub").textContent = `events=${drift.events_observed ?? 0} · novel_paths=${drift.recent_novel_paths ?? 0}`;
+
+        const recRatio = drift.recent_ratio;
+        document.getElementById("m-ratio").textContent = recRatio != null ? `${recRatio} (z=${drift.ratio_z ?? "—"})` : "—";
+        document.getElementById("m-ratio-sub").textContent = `baseline=${drift.baseline_ratio ?? "—"} · drop=${drift.drop_pct ?? 0}%`;
+
+        if (recRatio != null) {
+          ratioHistory.push(Number(recRatio));
+          if (ratioHistory.length > 40) ratioHistory.shift();
+          document.getElementById("m-samples").textContent = `${ratioHistory.length} SAMPLES`;
+          drawSparkline();
+        }
+
+        const totals = led.totals || {};
+        document.getElementById("m-verdicts").textContent = `${totals.ALLOW || 0} / ${totals.HITL || 0} / ${totals.DENY || 0}`;
+        document.getElementById("m-last-poll").textContent = `Last poll: ${new Date().toLocaleTimeString()}`;
+
+        const tgt = ov.regulated_target || {};
+        document.getElementById("m-execs").textContent = String(tgt.total_executions ?? 0);
+        document.getElementById("m-execs-sub").textContent = `wires=${tgt.wires_executed_count ?? 0} · pii=${tgt.pii_exports_count ?? 0} · rel=${tgt.releases_approved_count ?? 0}`;
+
+        const islands = ov.certainty_state?.islands?.islands || [];
+        document.getElementById("m-islands-count").textContent = `${islands.length} ISLANDS`;
+        document.getElementById("m-reading-headline").textContent = ov.certainty_state?.reading?.headline || "Perception state active.";
+        document.getElementById("drift-signals-body").innerHTML = `
+          <tr><td>Triggers</td><td><code>${(drift.triggers || []).join(", ") || "none"}</code></td></tr>
+          <tr><td>Moved Fields</td><td><code>${(drift.contributing_fields || []).join(", ") || "none"}</code></td></tr>
+          <tr><td>Pending HITL Reviews</td><td><code>${(ov.pending_reviews || []).length}</code></td></tr>
+          <tr><td>Policy Artifact SHA-256</td><td><code>${(ov.policy?.sha256 || "").slice(0, 24)}…</code></td></tr>
+        `;
+
+        const rows = led.entries || [];
+        document.getElementById("m-ledger-body").innerHTML = rows.length
+          ? rows.map(e => `<tr>
+              <td><span class="pill ${pillClass(e.decision)}">${e.decision}</span></td>
+              <td><code>${e.tool}</code></td>
+              <td><code>${e.rule_id}</code></td>
+              <td><code>${e.channel}</code></td>
+              <td>${e.forwarded ? "yes" : "no"}</td>
+              <td><code>${e.eval_ns != null ? (e.eval_ns / 1000).toFixed(1) : "—"}</code></td>
+              <td><code>${(e.args_sha256 || "").slice(0, 14)}…</code></td>
+            </tr>`).join("")
+          : `<tr><td colspan="7" class="muted">No matching decisions in ledger yet.</td></tr>`;
+      } catch (err) {
+        document.getElementById("m-last-poll").textContent = `Poll error: ${err.message}`;
+      }
+    }
+
+    function resetTimer() {
+      if (pollTimer) clearInterval(pollTimer);
+      const ms = Number(document.getElementById("poll-interval").value);
+      const badge = document.getElementById("poll-badge");
+      if (ms > 0) {
+        badge.textContent = `LIVE · ${ms / 1000}s`;
+        badge.className = "pill green";
+        pollTimer = setInterval(tickMonitor, ms);
+      } else {
+        badge.textContent = "PAUSED";
+        badge.className = "pill amber";
+      }
+    }
+
+    tickMonitor();
+    resetTimer();
+  </script>
+</body>
+</html>

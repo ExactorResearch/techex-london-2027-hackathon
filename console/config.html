@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Configuration &amp; Policy Validator — EXACTOR + Certainty Guard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --surface-dim: #090f15;
+      --surface: #0e141a;
+      --surface-low: #141b22;
+      --surface-container: #1a2129;
+      --surface-high: #222a33;
+      --surface-highest: #2c3540;
+      --outline-variant: #323e4a;
+      --on-surface: #e2e8f0;
+      --on-surface-variant: #94a3b8;
+      --primary: #8aebff;
+      --primary-container: #22d3ee;
+      --on-primary: #00363e;
+      --green: #34d399;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --green-border: rgba(52, 211, 153, 0.38);
+      --amber: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.38);
+      --red: #f87171;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --red-border: rgba(248, 113, 113, 0.42);
+      --sans: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 88% 0%, #102430 0%, var(--surface) 45%, var(--surface-dim) 100%);
+      color: var(--on-surface);
+      font-family: var(--sans);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .material-symbols-outlined {
+      font-family: "Material Symbols Outlined", sans-serif;
+      font-size: 18px; line-height: 1; display: inline-block; vertical-align: middle;
+    }
+    header.topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(14, 20, 26, 0.9); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--outline-variant);
+      padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #0891b2, #22d3ee); color: var(--on-primary);
+      display: grid; place-items: center; font-weight: 800; font-family: var(--mono); font-size: 0.95rem;
+    }
+    .brand h1 { margin: 0; font-size: 1.08rem; font-weight: 700; }
+    .brand p { margin: 2px 0 0; font-size: 0.8rem; color: var(--on-surface-variant); }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn, a.btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface-high); color: var(--on-surface);
+      border: 1px solid var(--outline-variant); border-radius: 8px;
+      padding: 8px 13px; font-size: 0.82rem; font-weight: 600; text-decoration: none; cursor: pointer;
+    }
+    .btn:hover, a.btn:hover { border-color: var(--primary-container); background: var(--surface-highest); }
+    .btn-primary { background: var(--primary-container); color: var(--on-primary); border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary); }
+
+    main { max-width: 1380px; margin: 0 auto; padding: 20px 24px 56px; display: grid; gap: 18px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 1000px) { .two-col { grid-template-columns: 1fr; } }
+    section.card {
+      background: var(--surface-container); border: 1px solid var(--outline-variant); border-radius: 14px;
+      padding: 18px; display: flex; flex-direction: column; gap: 12px;
+    }
+    section.card h2 {
+      margin: 0; font-size: 1rem; font-weight: 700;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px;
+      font-family: var(--mono); font-size: 0.73rem; font-weight: 700; text-transform: uppercase; border: 1px solid transparent;
+    }
+    .pill.green { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+    .pill.amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
+    .pill.red { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
+    .pill.blue { background: rgba(34, 211, 238, 0.14); color: var(--primary); border-color: rgba(34, 211, 238, 0.35); }
+
+    textarea {
+      width: 100%; min-height: 310px; background: var(--surface-dim); color: #e2e8f0;
+      border: 1px solid var(--outline-variant); border-radius: 8px; padding: 12px;
+      font-family: var(--mono); font-size: 0.79rem; line-height: 1.45; resize: vertical;
+    }
+    pre {
+      margin: 0; padding: 12px; border-radius: 8px; background: #060a0f; border: 1px solid #1e293b;
+      overflow-x: auto; font-family: var(--mono); font-size: 0.76rem; color: #cbd5e1; max-height: 260px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { text-align: left; padding: 8px 9px; border-bottom: 1px solid #232d38; vertical-align: top; }
+    th { color: var(--on-surface-variant); font-family: var(--mono); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    code { font-family: var(--mono); font-size: 0.78rem; color: var(--primary); background: rgba(34, 211, 238, 0.09); padding: 1px 5px; border-radius: 4px; }
+    .muted { color: var(--on-surface-variant); font-size: 0.82rem; margin: 0; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">EX</div>
+      <div>
+        <h1>System Configuration &amp; Policy Validator</h1>
+        <p>EXACTOR + Certainty Guard — Security Parameters, Thresholds &amp; Dry-Run Policy Compiler</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="btn" href="/"><span class="material-symbols-outlined">home</span> Console (/)</a>
+      <a class="btn" href="/monitor"><span class="material-symbols-outlined">monitoring</span> Live Monitor</a>
+      <a class="btn btn-primary" href="/config"><span class="material-symbols-outlined">settings</span> Config</a>
+      <a class="btn" href="/docs"><span class="material-symbols-outlined">menu_book</span> Docs</a>
+      <a class="btn" href="/_guard/studio" target="_blank"><span class="material-symbols-outlined">shield_lock</span> Studio ↗</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="two-col">
+      <section class="card">
+        <h2>
+          <span>Zero-Trust Gateway &amp; Guardrail Posture</span>
+          <span class="pill green">FAIL-CLOSED ACTIVE</span>
+        </h2>
+        <p class="muted">Secret material (HMAC secret, Ed25519 signing seed, bearer tokens) is never exposed by this API—only boolean configuration status is shown.</p>
+        <table>
+          <thead><tr><th>Parameter</th><th>Status / Value</th></tr></thead>
+          <tbody id="cfg-gateway-body">
+            <tr><td colspan="2" class="muted">Loading gateway configuration…</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>
+          <span>Certainty Guard Perception Thresholds</span>
+          <span class="pill blue" id="cfg-gate-badge">GATE CHECK</span>
+        </h2>
+        <p class="muted">Thresholds governing unsupervised drift detection and the EXACTOR-compiled autonomy gate.</p>
+        <table>
+          <thead><tr><th>Threshold</th><th>Configured Value</th></tr></thead>
+          <tbody id="cfg-thresholds-body">
+            <tr><td colspan="2" class="muted">Loading thresholds…</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>
+        <span>Dry-Run Policy Validator &amp; Consistency Checker (<code>/_guard/policy/compile</code>)</span>
+        <span class="pill blue" id="cfg-val-badge">READY</span>
+      </h2>
+      <p class="muted">
+        Inspect the active policy YAML below or modify a draft and click <strong>Validate Draft (Dry-Run)</strong> to run Exactor MCP Guard's static SAT/cone consistency analyzer.
+        The live Ed25519-signed policy remains untouched (<code>deploy: false</code>).
+      </p>
+      <textarea id="cfg-yaml" aria-label="Policy YAML Draft"></textarea>
+      <div class="top-actions">
+        <button class="btn btn-primary" onclick="validateDraft()">Validate Draft (Dry-Run)</button>
+        <button class="btn" onclick="injectConflictDemo()">Test Contradiction Detection</button>
+        <button class="btn" onclick="loadConfig()">Reset to Active Policy</button>
+      </div>
+      <pre id="cfg-val-out">Click "Validate Draft (Dry-Run)" to inspect consistency findings, dead rules, and ESOP compilation status.</pre>
+    </section>
+  </main>
+
+  <script>
+    let activeYaml = "";
+
+    async function loadConfig() {
+      const d = await fetch("/api/v1/config").then(r => r.json());
+      const gw = d.gateway || {};
+      const pol = d.policy || {};
+      document.getElementById("cfg-gateway-body").innerHTML = `
+        <tr><td>Enforcement Mode</td><td><span class="pill green">${gw.enforcement_mode}</span></td></tr>
+        <tr><td>Ed25519 Signature Verification</td><td><code>${gw.ed25519_verification}</code></td></tr>
+        <tr><td>HMAC Context Secret</td><td><span class="pill ${gw.hmac_context_secret_configured ? "green" : "red"}">${gw.hmac_context_secret_configured ? "CONFIGURED" : "MISSING"}</span></td></tr>
+        <tr><td>Admin Bearer Token</td><td><span class="pill ${gw.guard_bearer_token_configured ? "green" : "amber"}">${gw.guard_bearer_token_configured ? "CONFIGURED" : "NONE"}</span></td></tr>
+        <tr><td>Active Policy ID</td><td><code>${pol.policy_id || "—"}</code></td></tr>
+        <tr><td>Active Artifact SHA-256</td><td><code>${(pol.sha256 || "").slice(0, 28)}…</code></td></tr>
+        <tr><td>Governed Tools</td><td><code>${(pol.tools || []).join(", ")}</code></td></tr>
+      `;
+
+      const th = d.certainty_thresholds || {};
+      const cg = d.certainty_gate || {};
+      document.getElementById("cfg-gate-badge").textContent =
+        `${cg.rows?.reachable ?? "?"} STATES · ${cg.compiled ? "EXACTOR COMPILED" : "TABLE"}`;
+      document.getElementById("cfg-thresholds-body").innerHTML = Object.entries(th).map(
+        ([k, v]) => `<tr><td><code>${k}</code></td><td><code>${JSON.stringify(v)}</code></td></tr>`
+      ).join("") || `<tr><td colspan="2" class="muted">No thresholds returned.</td></tr>`;
+
+      activeYaml = pol.policy_yaml || "";
+      document.getElementById("cfg-yaml").value = activeYaml;
+    }
+
+    async function validateDraft() {
+      const yamlText = document.getElementById("cfg-yaml").value;
+      const badge = document.getElementById("cfg-val-badge");
+      const out = document.getElementById("cfg-val-out");
+      badge.textContent = "VALIDATING…";
+      badge.className = "pill blue";
+      try {
+        const res = await fetch("/api/v1/config/validate", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ policy_yaml: yamlText }),
+        });
+        const data = await res.json();
+        const status = data.status || (res.ok ? "VALID" : "ERROR");
+        badge.textContent = status;
+        badge.className = `pill ${status === "CONSISTENT" || status === "VALID" ? "green" : "red"}`;
+        out.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        badge.textContent = "ERROR";
+        badge.className = "pill red";
+        out.textContent = `Validation request failed: ${err.message}`;
+      }
+    }
+
+    function injectConflictDemo() {
+      document.getElementById("cfg-yaml").value = `version: "1.0"
+policy_id: "conflict-demo-check"
+defaults: { fail_closed: true, unknown_tool: DENY, precedence: [DENY, HITL, ALLOW], context_error_action: DENY }
+trusted_context:
+  ctx.kyc_verified: { type: bool }
+tools:
+  execute_wire_transfer:
+    rules:
+      - { id: DEAD_CONTRADICTION, effect: ALLOW, when: "kyc_verified and !kyc_verified" }
+      - { id: DENY_UNVERIFIED, effect: DENY, when: "!kyc_verified" }
+      - { id: CONFLICT_ALLOW, effect: ALLOW, when: "!kyc_verified" }
+`;
+      validateDraft();
+    }
+
+    loadConfig();
+  </script>
+</body>
+</html>
