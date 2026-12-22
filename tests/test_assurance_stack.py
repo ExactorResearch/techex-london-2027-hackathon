@@ -97,6 +97,11 @@ def test_full_live_stack_and_12_scenario_assurance_suite(tmp_path: Path):
             assert "AI Agent Assurance Gateway" in home.text
             assert "Judge Quickstart: 90-Second Live Proof" in home.text or "Judge Quickstart: 90-Second Live Assurance Proof" in home.text
 
+            docs = client.get(f"{base}/docs")
+            assert docs.status_code == 200
+            assert "Documentation &amp; User Manual" in docs.text
+            assert "What Problem It Solves" in docs.text
+
             # Verify Judge Quickstart Step 1 -> Step 2 -> Step 3 API flow
             client.post(f"{base}/api/v1/regime/reset").raise_for_status()
             client.post(f"{base}/api/v1/regime/steady").raise_for_status()

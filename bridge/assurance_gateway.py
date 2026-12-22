@@ -33,6 +33,7 @@ from bridge.signer import certainty_decision_to_claims, sign_context_payload  # 
 from redteam.assurance_runner import run_assurance_suite  # noqa: E402
 
 CONSOLE_HTML = ROOT_DIR / "console" / "assurance_console.html"
+DOCS_HTML = ROOT_DIR / "console" / "docs.html"
 
 READ_ONLY_TOOLS = {"read_customer_kyc", "get_audit_report"}
 
@@ -57,7 +58,11 @@ class GatewayConfig:
 
 def create_app(cfg: GatewayConfig | None = None) -> FastAPI:
     config = cfg or GatewayConfig()
-    app = FastAPI(title="EXACTOR + Certainty Guard — Regulated AI Agent Assurance Gateway", version="1.0.0")
+    app = FastAPI(
+        title="EXACTOR + Certainty Guard — Regulated AI Agent Assurance Gateway",
+        version="1.0.0",
+        docs_url="/api/docs",
+    )
     app.state.event_cursor = 0
     app.state.req_seq = 1000
     app.state.last_scorecard = None
@@ -73,6 +78,13 @@ def create_app(cfg: GatewayConfig | None = None) -> FastAPI:
         if not CONSOLE_HTML.is_file():
             raise HTTPException(status_code=404, detail="Assurance console missing")
         return FileResponse(CONSOLE_HTML, media_type="text/html")
+
+    @app.get("/docs")
+    @app.get("/docs/")
+    def docs_page() -> FileResponse:
+        if not DOCS_HTML.is_file():
+            raise HTTPException(status_code=404, detail="Documentation page missing")
+        return FileResponse(DOCS_HTML, media_type="text/html")
 
     @app.get("/health")
     def health() -> dict[str, Any]:

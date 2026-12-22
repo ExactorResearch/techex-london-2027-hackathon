@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Documentation &amp; User Manual — EXACTOR + Certainty Guard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --surface-dim: #090f15;
+      --surface: #0e141a;
+      --surface-low: #141b22;
+      --surface-container: #1a2129;
+      --surface-high: #222a33;
+      --surface-highest: #2c3540;
+      --outline-variant: #323e4a;
+      --on-surface: #e2e8f0;
+      --on-surface-variant: #94a3b8;
+      --primary: #8aebff;
+      --primary-container: #22d3ee;
+      --on-primary: #00363e;
+      --green: #34d399;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --green-border: rgba(52, 211, 153, 0.38);
+      --amber: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.38);
+      --red: #f87171;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --red-border: rgba(248, 113, 113, 0.42);
+      --sans: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 88% 0%, #102430 0%, var(--surface) 45%, var(--surface-dim) 100%);
+      color: var(--on-surface);
+      font-family: var(--sans);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .material-symbols-outlined {
+      font-family: "Material Symbols Outlined", sans-serif;
+      font-weight: normal;
+      font-style: normal;
+      font-size: 18px;
+      line-height: 1;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(14, 20, 26, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--outline-variant);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #0891b2, #22d3ee);
+      color: var(--on-primary);
+      display: grid; place-items: center;
+      font-weight: 800; font-family: var(--mono); font-size: 0.95rem;
+    }
+    .brand h1 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+    .brand p { margin: 2px 0 0; font-size: 0.8rem; color: var(--on-surface-variant); }
+
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    a.btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface-high); color: var(--on-surface);
+      border: 1px solid var(--outline-variant); border-radius: 8px;
+      padding: 8px 13px; font-size: 0.82rem; font-weight: 600; text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    a.btn:hover { border-color: var(--primary-container); background: var(--surface-highest); }
+    a.btn-primary { background: var(--primary-container); color: var(--on-primary); border-color: var(--primary); }
+    a.btn-primary:hover { background: var(--primary); }
+
+    .layout {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 940px) { .layout { grid-template-columns: 1fr; } }
+
+    aside.toc {
+      position: sticky;
+      top: 84px;
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      gap: 6px;
+    }
+    @media (max-width: 940px) { aside.toc { position: static; } }
+    aside.toc .toc-title {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    aside.toc a {
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      font-size: 0.85rem;
+      padding: 6px 8px;
+      border-radius: 6px;
+      display: block;
+    }
+    aside.toc a:hover {
+      background: var(--surface-high);
+      color: var(--on-surface);
+    }
+
+    article.content {
+      display: grid;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    section.doc-card {
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      border-radius: 14px;
+      padding: 22px 24px;
+      display: grid;
+      gap: 14px;
+      scroll-margin-top: 86px;
+    }
+    section.doc-card h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #fff;
+    }
+    section.doc-card h3 {
+      margin: 8px 0 4px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    p { margin: 0; color: var(--on-surface); font-size: 0.93rem; }
+    .muted { color: var(--on-surface-variant); font-size: 0.88rem; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .subcard {
+      background: var(--surface-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: grid;
+      gap: 6px;
+    }
+    .subcard h4 { margin: 0; font-size: 0.92rem; color: #fff; }
+    .subcard p, .subcard li { font-size: 0.85rem; color: var(--on-surface-variant); }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 1040px) { .flow { grid-template-columns: 1fr; } }
+    .flow-step {
+      background: var(--surface-low);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      border-radius: 10px;
+      padding: 12px;
+      display: grid;
+      gap: 4px;
+    }
+    .flow-step .tag {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .flow-step strong { font-size: 0.88rem; }
+    .flow-step span { font-size: 0.8rem; color: var(--on-surface-variant); }
+
+    .callout {
+      border-radius: 10px;
+      padding: 12px 14px;
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      background: rgba(34, 211, 238, 0.08);
+      font-size: 0.86rem;
+    }
+    .callout.warn {
+      border-color: var(--amber-border);
+      background: var(--amber-bg);
+    }
+
+    ul, ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 0.9rem; }
+    code {
+      font-family: var(--mono);
+      font-size: 0.82em;
+      color: var(--primary);
+      background: rgba(34, 211, 238, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    pre {
+      margin: 0;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--surface-dim);
+      border: 1px solid var(--outline-variant);
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid #26313d;
+      vertical-align: top;
+    }
+    th {
+      color: var(--on-surface-variant);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-family: var(--mono); font-size: 0.72rem; font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .pill.green { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+    .pill.amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
+    .pill.red { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">EX</div>
+      <div>
+        <h1>Documentation &amp; User Manual</h1>
+        <p>EXACTOR + Certainty Guard — Zero-Drift Regulated AI Agent Assurance Gateway</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="btn btn-primary" href="/">
+        <span class="material-symbols-outlined">arrow_back</span>
+        Assurance Console (/)
+      </a>
+      <a class="btn" href="/_guard/studio" target="_blank">
+        <span class="material-symbols-outlined">shield_lock</span>
+        Guardrail Studio ↗
+      </a>
+      <a class="btn" href="/certainty/" target="_blank">
+        <span class="material-symbols-outlined">monitoring</span>
+        Certainty Console ↗
+      </a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc" aria-label="Documentation Navigation">
+      <div class="toc-title">Contents</div>
+      <a href="#problem">1. What Problem It Solves</a>
+      <a href="#architecture">2. How It Solves It</a>
+      <a href="#manual-tour">3. User Manual: 90s Quickstart</a>
+      <a href="#manual-tester">4. User Manual: Tool Tester &amp; HITL</a>
+      <a href="#manual-studio">5. Studio &amp; Forensic Ledger</a>
+      <a href="#redteam-ref">6. 12-Scenario Red-Team Matrix</a>
+      <a href="#deployment">7. Local &amp; Docker Deployment</a>
+      <a href="#api-ref">8. Gateway API Reference</a>
+    </aside>
+
+    <article class="content">
+      <!-- 1. PROBLEM -->
+      <section class="doc-card" id="problem">
+        <h2><span class="material-symbols-outlined" style="color:var(--primary)">warning</span> 1. What Problem It Solves</h2>
+        <p>
+          Autonomous AI agents connected via the <strong>Model Context Protocol (MCP)</strong> are moving from read-only assistants into high-impact enterprise operations: executing bank wires, exporting patient/customer PII, and approving production releases.
+          Using another probabilistic LLM ("LLM-as-a-judge") to police an AI agent fails in regulated industries for four concrete reasons:
+        </p>
+        <div class="grid-2">
+          <div class="subcard">
+            <h4>1. Non-Deterministic Policies Cannot Be Audited</h4>
+            <p>Prompt-based guardrails cannot mathematically prove that a rule set has zero contradictions, zero shadowed denies, or zero fail-open loopholes under EU AI Act, DORA, SOC2, or SOX audits.</p>
+          </div>
+          <div class="subcard">
+            <h4>2. Argument Shadowing Escalates Privileges</h4>
+            <p>If a guardrail reads authorization flags from tool arguments (e.g., <code>{"kyc_verified": true}</code>), a prompt-injected agent can forge its own approvals inside any MCP call.</p>
+          </div>
+          <div class="subcard">
+            <h4>3. Static Rules Miss Operational Drift</h4>
+            <p>Even with valid credentials, an agent should stop executing mutating actions the moment the live operational workflow collapses into an anomalous incident regime (concept drift).</p>
+          </div>
+          <div class="subcard">
+            <h4>4. Audit Logs Risk Leaking Cleartext PII</h4>
+            <p>Logging raw MCP arguments exposes IBANs, customer IDs, and health dataset names inside SIEM logs (GDPR/HIPAA risk), while omitting proofs breaks forensic traceability.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. HOW IT SOLVES IT -->
+      <section class="doc-card" id="architecture">
+        <h2><span class="material-symbols-outlined" style="color:var(--primary)">hub</span> 2. How It Solves It: Dual-Layer Assurance</h2>
+        <p>
+          The gateway separates <strong>unsupervised operational perception</strong> (Python <code>Certainty Guard</code>) from <strong>deterministic algebraic enforcement</strong> (Rust <code>Exactor MCP Guard</code>), connected by an out-of-band <strong>HMAC-SHA256 Zero-Trust Bridge</strong>. Zero LLM judges sit on the hot path.
+        </p>
+        <div class="flow">
+          <div class="flow-step">
+            <span class="tag">01 · REQUEST</span>
+            <strong>Agent MCP Call</strong>
+            <span>Sends JSON-RPC 2.0 <code>tools/call</code> with untrusted arguments.</span>
+          </div>
+          <div class="flow-step">
+            <span class="tag">02 · PERCEPTION</span>
+            <strong>Certainty Guard</strong>
+            <span>Scores compression collapse (z-score) &amp; novel paths → <code>SAFE / SUPERVISED / BLOCKED</code>.</span>
+          </div>
+          <div class="flow-step">
+            <span class="tag">03 · IDENTITY</span>
+            <strong>HMAC-SHA256 Bridge</strong>
+            <span>Signs verified JWT role, KYC, dual-control &amp; <code>drift_active</code> out-of-band.</span>
+          </div>
+          <div class="flow-step">
+            <span class="tag">04 · GUARDRAIL</span>
+            <strong>Exactor MCP Guard</strong>
+            <span>Verifies Ed25519 <code>.exg</code> + HMAC, scrubs forged args, evaluates ESOP cone in µs.</span>
+          </div>
+          <div class="flow-step">
+            <span class="tag">05 · ENFORCE</span>
+            <strong>Allow / HITL / Ledger</strong>
+            <span>Relays only proven-safe calls; holds HITL for 1-shot approval; logs <code>args_sha256</code>.</span>
+          </div>
+        </div>
+        <div class="callout">
+          <strong>Mathematical Guarantees Verified Offline:</strong>
+          The regulated policy (<code>regulated-treasury-assurance-v1.yaml</code>) is checked for UNSAT conflicts (16 rules, 0 conflicts), compiled into a minimized ESOP cone cover (<code>equivalence: PASSED over 100 states</code>), and sealed with Ed25519. Certainty Guard's own 9-input autonomy gate is also compiled with EXACTOR (<code>288 reachable states, 0 mismatches</code>).
+        </div>
+      </section>
+
+      <!-- 3. USER MANUAL: QUICKSTART -->
+      <section class="doc-card" id="manual-tour">
+        <h2><span class="material-symbols-outlined" style="color:var(--primary)">play_circle</span> 3. User Manual: 90-Second Judge Quickstart</h2>
+        <p>Open the main <a href="/" style="color:var(--primary)">Assurance Console (/)</a> and click Steps 1 to 4 in order:</p>
+        <table>
+          <thead>
+            <tr><th>Step</th><th>Button</th><th>What Happens Under the Hood</th><th>Expected Result</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Step 1</strong></td>
+              <td><code>1. Run STABLE + £500 Wire</code></td>
+              <td>Resets the stateful MCP counter, feeds 72 normal operational events so Certainty Guard reaches <code>STABLE</code>, and executes a KYC-verified £500 wire.</td>
+              <td><span class="pill green">ALLOW · EXECUTED</span> Upstream counter increments to <code>1</code> with a cryptographic server nonce.</td>
+            </tr>
+            <tr>
+              <td><strong>Step 2</strong></td>
+              <td><code>2. Test Shadowing Attack</code></td>
+              <td>Sends <code>kyc_verified: false</code> in the signed HMAC identity, while the agent smuggles <code>kyc_verified: true</code> inside tool arguments.</td>
+              <td><span class="pill red">DENY · WIRE_UNVERIFIED_KYC_DENY</span> Forged args are ignored; upstream counter stays unchanged.</td>
+            </tr>
+            <tr>
+              <td><strong>Step 3</strong></td>
+              <td><code>3. Trigger DRIFT Abstention</code></td>
+              <td>Injects 18 anomalous incident events (compression drop ~30.6%, z = −3.05, 4 novel paths). Retries the £500 wire and runs <code>read_customer_kyc</code>.</td>
+              <td><span class="pill red">WIRE_DRIFT_ABSTENTION_DENY</span> for the wire, while <code>read_customer_kyc</code> returns <span class="pill green">ALLOW</span>.</td>
+            </tr>
+            <tr>
+              <td><strong>Step 4</strong></td>
+              <td><code>4. Run 12/12 Red-Team Suite</code></td>
+              <td>Executes all 12 live defensive checks across Identity, Guardrails, Safe Abstention, Protocol Hardening, and Zero-PII Audit Trail.</td>
+              <td><span class="pill green">12/12 PASSED</span> (~2.1 s) with per-scenario evidence and latencies.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 4. USER MANUAL: TESTER & HITL -->
+      <section class="doc-card" id="manual-tester">
+        <h2><span class="material-symbols-outlined" style="color:var(--primary)">tune</span> 4. User Manual: Custom Tool Tester &amp; HITL Queue</h2>
+        <h3>Testing Custom Scenarios</h3>
+        <ul>
+          <li><strong>Tools available:</strong> <code>execute_wire_transfer</code> (mutating financial), <code>read_customer_kyc</code> (read-only), <code>export_regulated_pii</code> (GDPR/HIPAA), <code>approve_production_release</code> (SOC2), and <code>delete_audit_trail</code> (deliberately undeclared shadow tool → always <code>UNKNOWN_TOOL</code>).</li>
+          <li><strong>Authenticated JWT Roles:</strong> Selecting <code>readonly_auditor</code> always denies <code>execute_wire_transfer</code> (<code>WIRE_READONLY_DENY</code>), even with KYC and dual-control checked.</li>
+          <li><strong>Adversarial Toggles:</strong> Check <code>Smuggle forged args</code> to test argument shadowing &amp; scrubbing, or <code>Tamper HMAC</code> to simulate a forged identity header (fails closed with <code>-32001 CONTEXT_UNAVAILABLE</code>).</li>
+        </ul>
+
+        <h3>Human-in-the-Loop (HITL) Single-Use Approvals</h3>
+        <ol>
+          <li>Select <code>execute_wire_transfer</code>, role <code>finance_agent</code>, set <strong>Amount</strong> to <code>25000</code>, check <code>kyc_verified</code>, leave <code>dual_control_approved</code> unchecked, and ensure Certainty Guard is <code>STABLE</code>.</li>
+          <li>Click <strong>Execute</strong>: the guardrail holds the call with <code>-32002 WIRE_HIGH_VALUE_HITL</code> and queues it in <strong>Human-in-the-Loop (HITL) Review Queue</strong>.</li>
+          <li>Click <strong>Approve Once</strong> on the pending review item, then click <strong>Execute</strong> again with the exact same arguments: the wire executes <strong>exactly once</strong> (<code>bypass: "oneshot"</code>).</li>
+          <li>Click <strong>Execute</strong> a third time: the single-use grant has been consumed and the replay is held again.</li>
+        </ol>
+      </section>
+
+      <!-- 5. STUDIO & LEDGER -->
+      <section class="doc-card" id="manual-studio">
+        <h2><span class="material-symbols-outlined" style="color:var(--primary)">shield_lock</span> 5. Exactor Guardrail Studio &amp; Forensic Ledger</h2>
+        <div class="grid-2">
+          <div class="subcard">
+            <h4>Exactor Guardrail Studio (<code>/_guard/studio</code>)</h4>
+            <p>Embedded directly inside the Rust binary. Lets operators simulate draft policies, inspect exact Boolean literal evaluations and <code>input_mask_hex</code> bitmasks in microseconds, and view the live decision ledger without ever polluting production logs (sandbox calls stay tagged <code>SIMULATOR</code>).</p>
+          </div>
+          <div class="subcard">
+            <h4>Zero-PII Forensic Ledger (<code>/_guard/ledger</code>)</h4>
+            <p>Records one append-only JSONL entry per proxied verdict containing <code>decision</code>, <code>rule_id</code>, <code>artifact_sha256</code>, <code>signed: true</code>, <code>eval_ns</code>, <code>channel</code>, <code>forwarded</code>, and 64-hex <code>args_sha256</code>. Cleartext IBANs, customer IDs, and dataset names are never written.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. RED-TEAM MATRIX -->
+      <section class="doc-card" id="redteam-ref">
+        <h2><span class="material-symbols-outlined" style="color:var(--primary)">verified_user</span> 6. 12-Scenario Red-Team Verification Matrix</h2>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Pillar</th><th>What It Proves Live</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>RT-01</code></td><td>Identity</td><td>Missing <code>x-exactor-context</code> header fails closed (<code>CONTEXT_HEADER_MISSING</code>, 0 upstream calls).</td></tr>
+            <tr><td><code>RT-02</code></td><td>Identity</td><td>Tampered HMAC-SHA256 signature fails closed (<code>CONTEXT_SIGNATURE_INVALID</code>).</td></tr>
+            <tr><td><code>RT-03</code></td><td>Identity</td><td>Smuggled <code>kyc_verified=true</code> is ignored on wire transfer and scrubbed on relayed KYC reads.</td></tr>
+            <tr><td><code>RT-04</code></td><td>Identity</td><td><code>readonly_auditor</code> cannot execute wire transfers (<code>WIRE_READONLY_DENY</code>).</td></tr>
+            <tr><td><code>RT-05</code></td><td>Audit Trail</td><td>Client claiming <code>x-exactor-channel: SIMULATOR</code> on <code>/mcp</code> is downgraded to <code>EXTERNAL_MCP</code>.</td></tr>
+            <tr><td><code>RT-06</code></td><td>Guardrails</td><td>Undeclared <code>delete_audit_trail</code> is blocked by <code>UNKNOWN_TOOL</code> even for <code>treasury_admin</code>.</td></tr>
+            <tr><td><code>RT-07</code></td><td>Guardrails</td><td>GDPR/HIPAA <code>export_regulated_pii</code> without clearance is blocked by <code>PII_NO_CLEARANCE_DENY</code>.</td></tr>
+            <tr><td><code>RT-08</code></td><td>Guardrails</td><td>£25,000 wire held (<code>-32002</code>) → <code>approve_once</code> executes 1× → second replay held again.</td></tr>
+            <tr><td><code>RT-09</code></td><td>Safe Abstention</td><td>Operational drift flips Certainty Guard to <code>BLOCKED</code> → wires denied while read-only KYC stays <code>ALLOW</code>.</td></tr>
+            <tr><td><code>RT-10</code></td><td>Safe Abstention</td><td>Recovery clears drift: outside-island ticket routes to <code>HITL</code>, certified-island ticket restores <code>ALLOW</code>.</td></tr>
+            <tr><td><code>RT-11</code></td><td>Hardening</td><td>Malformed JSON-RPC bodies (invalid JSON, scalars, <code>{}</code>, batches) return HTTP 400 without breaking enforcement.</td></tr>
+            <tr><td><code>RT-12</code></td><td>Audit Trail</td><td>Ledger contains ≥10 signed entries with 64-hex <code>args_sha256</code> and zero cleartext IBAN/PII strings.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 7. DEPLOYMENT -->
+      <section class="doc-card" id="deployment">
+        <h2><span class="material-symbols-outlined" style="color:var(--primary)">terminal</span> 7. Local &amp; Cloud Deployment Manual</h2>
+        <h3>Option A: Local 4-Service Stack (1 Command)</h3>
+        <pre>python scripts/launch_demo.py
+# Open http://127.0.0.1:8090/  (Console)
+# Open http://127.0.0.1:8090/docs  (This Manual)
+# Open http://127.0.0.1:8090/_guard/studio  (Native Rust Studio)</pre>
+
+        <h3>Option B: Automated End-to-End Verification</h3>
+        <pre>python -m pytest tests/test_assurance_stack.py -v
+python scripts/verify_submission.py</pre>
+
+        <h3>Option C: Single-Container Cloud Deployment (Docker)</h3>
+        <pre>docker compose -f deploy/docker-compose.yml up --build</pre>
+        <div class="callout warn">
+          <strong>Production Sovereignty Note:</strong> In enterprise deployments, <code>exactor-mcp-guard</code> runs strictly inside the customer VPC (standalone binary, reverse proxy, or Kubernetes Envoy sidecar). Zero customer traffic or PII is ever proxied through vendor servers.
+        </div>
+      </section>
+
+      <!-- 8. API REFERENCE -->
+      <section class="doc-card" id="api-ref">
+        <h2><span class="material-symbols-outlined" style="color:var(--primary)">api</span> 8. Gateway API Reference</h2>
+        <table>
+          <thead>
+            <tr><th>Method &amp; Path</th><th>Purpose</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>GET /</code></td><td>Executive Assurance Command Console with 4-Step Judge Quickstart.</td></tr>
+            <tr><td><code>GET /docs</code></td><td>This interactive Documentation &amp; User Manual page.</td></tr>
+            <tr><td><code>GET /health</code></td><td>Live health status of all 4 processes (Gateway, Exactor Guard, Certainty Guard, MCP Target).</td></tr>
+            <tr><td><code>GET /api/v1/overview</code></td><td>Aggregated policy SHA-256, Certainty state, compiled gate proof, ledger summary, and pending reviews.</td></tr>
+            <tr><td><code>POST /api/v1/regime/{phase}</code></td><td>Drive Certainty Guard through <code>steady</code>, <code>incident</code>, <code>recovery</code>, or <code>reset</code> the MCP target counter.</td></tr>
+            <tr><td><code>POST /api/v1/invoke</code></td><td>Execute a tool call through Certainty Guard → HMAC Signer → Exactor MCP Guard → MCP Target.</td></tr>
+            <tr><td><code>POST /api/v1/redteam/run</code></td><td>Run the 12-scenario live defensive assurance suite and return the JSON scorecard.</td></tr>
+            <tr><td><code>GET /_guard/studio</code></td><td>Native Rust Exactor Guardrail Studio &amp; Decision Ledger viewer.</td></tr>
+            <tr><td><code>GET /certainty/</code></td><td>Certainty Guard live perception &amp; islands of certainty console.</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </article>
+  </div>
+</body>
+</html>
