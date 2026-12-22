@@ -506,16 +506,46 @@ python scripts/verify_submission.py</pre>
           </thead>
           <tbody>
             <tr><td><code>GET /</code></td><td>Executive Assurance Command Console with 4-Step Judge Quickstart.</td></tr>
+            <tr><td><code>GET /chat</code></td><td>Interactive AI Agent Chat simulator (natural-language prompts + optional BYO LLM).</td></tr>
+            <tr><td><code>GET /monitor</code></td><td>Live Online Monitor (telemetry, compression sparkline, drift islands, zero-PII ledger).</td></tr>
+            <tr><td><code>GET /config</code></td><td>Fail-closed configuration summary and dry-run YAML policy validator.</td></tr>
             <tr><td><code>GET /docs</code></td><td>This interactive Documentation &amp; User Manual page.</td></tr>
+            <tr><td><code>POST /mcp</code></td><td>Protected JSON-RPC 2.0 Streamable-HTTP MCP proxy endpoint for external AI clients.</td></tr>
             <tr><td><code>GET /health</code></td><td>Live health status of all 4 processes (Gateway, Exactor Guard, Certainty Guard, MCP Target).</td></tr>
             <tr><td><code>GET /api/v1/overview</code></td><td>Aggregated policy SHA-256, Certainty state, compiled gate proof, ledger summary, and pending reviews.</td></tr>
             <tr><td><code>POST /api/v1/regime/{phase}</code></td><td>Drive Certainty Guard through <code>steady</code>, <code>incident</code>, <code>recovery</code>, or <code>reset</code> the MCP target counter.</td></tr>
             <tr><td><code>POST /api/v1/invoke</code></td><td>Execute a tool call through Certainty Guard → HMAC Signer → Exactor MCP Guard → MCP Target.</td></tr>
+            <tr><td><code>POST /api/v1/chat</code></td><td>Plan and execute a natural-language prompt through the full protected MCP stack.</td></tr>
             <tr><td><code>POST /api/v1/redteam/run</code></td><td>Run the 12-scenario live defensive assurance suite and return the JSON scorecard.</td></tr>
             <tr><td><code>GET /_guard/studio</code></td><td>Native Rust Exactor Guardrail Studio &amp; Decision Ledger viewer.</td></tr>
             <tr><td><code>GET /certainty/</code></td><td>Certainty Guard live perception &amp; islands of certainty console.</td></tr>
           </tbody>
         </table>
+      </section>
+
+      <!-- 9. CONNECT EXISTING MCP -->
+      <section class="doc-card" id="connect-existing-mcp">
+        <h2><span class="material-symbols-outlined" style="color:var(--primary)">cable</span> Stage 4.3 · Connect Your Existing MCP Server (4 Steps)</h2>
+        <p>You do not need to rewrite your existing MCP server. Keep it on a private local port and place this stack in front of it as a zero-trust reverse proxy:</p>
+        <pre>AI Agent / Client ──► Gateway (:8090/mcp) ──► Exactor MCP Guard (:8091/mcp) ──► Your MCP (:8093/mcp)</pre>
+        <ol>
+          <li><strong>Declare your MCP tools in YAML:</strong> Copy <code>policies/regulated-treasury-assurance-v1.yaml</code> and list the exact tool names of your MCP server with their <code>ALLOW</code>, <code>HITL</code>, and <code>DENY</code> rules. Any undeclared tool fails closed (<code>UNKNOWN_TOOL</code>). Validate drafts dry-run in <a href="/config" style="color:var(--primary)">/config</a>.</li>
+          <li><strong>Compile &amp; sign with Ed25519:</strong> <code>exactor-mcp-guard</code> compiles your YAML into a verified <code>.exg</code> artifact signed with your Ed25519 key (see <code>prepare_signed_artifact</code> in <code>scripts/launch_demo.py</code>).</li>
+          <li><strong>Point <code>--upstream</code> to your existing MCP server:</strong>
+            <pre>exactor-mcp-guard run \
+  --transport http \
+  --listen 127.0.0.1:8091 \
+  --upstream http://127.0.0.1:&lt;YOUR_MCP_PORT&gt;/mcp \
+  --artifact runtime_data/your-policy.exg \
+  --pubkey runtime_data/your-key.pub.hex \
+  --mode enforce \
+  --guard-token &lt;TOKEN&gt; \
+  --context-secret &lt;HMAC_SECRET&gt; \
+  --audit-log runtime_data/decision_ledger.jsonl</pre>
+            Also update <code>READ_ONLY_TOOLS</code> in <code>bridge/assurance_gateway.py</code> with your read-only tool names so Certainty Guard keeps reads open during <code>DRIFT</code> while halting mutations.
+          </li>
+          <li><strong>Point your AI client to <code>http://127.0.0.1:8090/mcp</code>:</strong> Connect Cursor, Claude Desktop, VS Code, or your agent SDK to the gateway URL instead of your private MCP port.</li>
+        </ol>
       </section>
     </article>
   </div>

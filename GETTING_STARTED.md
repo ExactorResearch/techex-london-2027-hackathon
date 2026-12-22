@@ -109,6 +109,21 @@ Expected output:
 
 ---
 
+## Already Have an Existing MCP Server? Connect It in 4 Steps
+
+You do **not** need to rewrite your MCP server. Keep it on a private port and put this gateway in front of it:
+
+```text
+AI Agent / Client ──► Gateway (:8090/mcp) ──► Exactor MCP Guard (:8091/mcp) ──► Your MCP (:8093/mcp)
+```
+
+1. **Declare your tools in YAML:** Adapt `policies/regulated-treasury-assurance-v1.yaml` with your MCP tool names (`ALLOW` / `HITL` / `DENY`) and validate drafts in `/config`. Undeclared tools fail closed (`UNKNOWN_TOOL`).
+2. **Compile & sign with Ed25519:** `exactor-mcp-guard` compiles the YAML into a signed `.exg` artifact (see `prepare_signed_artifact` in `scripts/launch_demo.py`).
+3. **Point `--upstream` to your MCP server:** Run `exactor-mcp-guard run --transport http --listen 127.0.0.1:8091 --upstream http://127.0.0.1:<YOUR_MCP_PORT>/mcp --artifact ... --pubkey ... --mode enforce --context-secret <SECRET>` and list your read-only tools in `READ_ONLY_TOOLS` inside `bridge/assurance_gateway.py`.
+4. **Point your AI client to `http://127.0.0.1:8090/mcp`:** Connect Cursor, Claude Desktop, VS Code, or your agent SDK to the protected gateway instead of your private MCP port.
+
+---
+
 ## Troubleshooting
 
 - **Port `8090` already in use:** Stop any previous `launch_demo.py` instance or set `GATEWAY_PORT=8091` before running.
