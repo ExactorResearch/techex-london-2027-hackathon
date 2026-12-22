@@ -399,6 +399,53 @@
       border-radius: 4px;
     }
     .muted { color: var(--on-surface-variant); font-size: 0.82rem; margin: 0; }
+
+    /* Progressive Journey Stage Tabs */
+    .journey-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+    }
+    .journey-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-low);
+      color: var(--on-surface-variant);
+      font-size: 0.81rem;
+      font-weight: 600;
+      font-family: var(--sans);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--on-surface); border-color: var(--primary-container); }
+    .tab-btn.active {
+      background: rgba(34, 211, 238, 0.16);
+      color: var(--primary);
+      border-color: var(--primary-container);
+    }
+    .next-hint {
+      font-size: 0.8rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .stage-hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -455,8 +502,30 @@
       </div>
     </div>
 
+    <!-- PROGRESSIVE LEARNING JOURNEY SELECTOR -->
+    <nav class="journey-bar" aria-label="Progressive Learning Journey">
+      <div class="journey-tabs" role="tablist">
+        <button class="tab-btn active" id="tab-stage-1" role="tab" aria-selected="true" onclick="setStage('stage1')">
+          <span>Stage 1: Guided Tour (90s)</span>
+        </button>
+        <button class="tab-btn" id="tab-stage-2" role="tab" aria-selected="false" onclick="setStage('stage2')">
+          <span>Stage 2: Audit Evidence &amp; HITL</span>
+        </button>
+        <button class="tab-btn" id="tab-stage-3" role="tab" aria-selected="false" onclick="setStage('stage3')">
+          <span>Stage 3: Engineer Sandbox</span>
+        </button>
+        <button class="tab-btn" id="tab-stage-all" role="tab" aria-selected="false" onclick="setStage('all')">
+          <span>Show All Panels</span>
+        </button>
+      </div>
+      <div class="next-hint" id="journey-next-hint">
+        <span class="material-symbols-outlined" style="color:var(--primary)">lightbulb</span>
+        <span><strong>Start here:</strong> Click Step 1 (or Run Full 90s Proof) to see normal operation before testing attacks.</span>
+      </div>
+    </nav>
+
     <!-- 90-SECOND JUDGE QUICKSTART -->
-    <section class="tour-panel">
+    <section class="tour-panel" data-stage="stage1">
       <div class="tour-head">
         <div>
           <h2>
@@ -568,7 +637,7 @@
     </div>
 
     <!-- PRIMARY PROOF: 12-SCENARIO RED-TEAM SCORECARD -->
-    <section class="card">
+    <section class="card stage-hidden" data-stage="stage2">
       <h2>
         <span>Automated 12-Scenario Defensive Red-Team Scorecard</span>
         <span class="pill blue" id="badge-scorecard">NOT RUN YET</span>
@@ -593,7 +662,7 @@
     </section>
 
     <!-- PRIMARY PROOF: HITL REVIEW QUEUE + FORENSIC LEDGER -->
-    <div class="two-col">
+    <div class="two-col stage-hidden" data-stage="stage2">
       <section class="card">
         <h2>
           <span>Human-in-the-Loop (HITL) Review Queue</span>
@@ -628,7 +697,7 @@
     </div>
 
     <!-- SECONDARY INTERACTIVE SANDBOX -->
-    <div class="two-col">
+    <div class="two-col stage-hidden" data-stage="stage3">
       <section class="card">
         <h2>
           <span>Interactive Sandbox: Operational Regime Controls</span>
@@ -697,6 +766,31 @@
 
   <script>
     const completedSteps = new Set();
+    let currentStage = "stage1";
+
+    function setStage(stage) {
+      currentStage = stage;
+      const map = { stage1: "tab-stage-1", stage2: "tab-stage-2", stage3: "tab-stage-3", all: "tab-stage-all" };
+      Object.entries(map).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const isActive = k === stage;
+        el.classList.toggle("active", isActive);
+        el.setAttribute("aria-selected", isActive ? "true" : "false");
+      });
+      document.querySelectorAll("[data-stage]").forEach(node => {
+        const target = node.getAttribute("data-stage");
+        const visible = stage === "all" || target === stage;
+        node.classList.toggle("stage-hidden", !visible);
+      });
+    }
+
+    function updateNextHint(htmlText) {
+      const hint = document.getElementById("journey-next-hint");
+      if (hint) {
+        hint.innerHTML = `<span class="material-symbols-outlined" style="color:var(--primary)">lightbulb</span><span>${htmlText}</span>`;
+      }
+    }
 
     async function api(path, opts = {}) {
       const res = await fetch(path, {
@@ -776,6 +870,7 @@
         );
         if (res.executed_upstream) {
           markStepDone(1, "PASS", `ALLOW · nonce=${sc.nonce} (exec=${res.regulated_target?.total_executions})`);
+          updateNextHint("<strong>Next:</strong> Run <strong>Step 2</strong> to see how forged tool arguments are blocked.");
         }
         await refreshOverview();
         return res.executed_upstream;
@@ -820,6 +915,7 @@
         );
         if (blocked) {
           markStepDone(2, "BLOCKED", `DENY · ${rule} (forged args ignored)`);
+          updateNextHint("<strong>Next:</strong> Run <strong>Step 3</strong> to trigger operational DRIFT and watch Safe Abstention.");
         }
         await refreshOverview();
         return blocked;
@@ -876,6 +972,7 @@
         );
         if (ok) {
           markStepDone(3, "PASS", `ABSTAINED · writes=${wireRule}, KYC=ALLOW`);
+          updateNextHint("<strong>Next:</strong> Run <strong>Step 4</strong> to execute the full 12-scenario defensive red-team suite.");
         }
         await refreshOverview();
         return ok;
@@ -909,6 +1006,7 @@
         );
         if (sc.all_passed) {
           markStepDone(4, "12/12 PASS", `${sc.passed}/${sc.total} PASSED (${sc.duration_ms} ms)`);
+          updateNextHint(`<strong>Proof complete!</strong> Explore <button class="tab-btn active" style="padding:2px 8px" onclick="setStage('stage2')">Stage 2: Audit Evidence</button>, <button class="tab-btn" style="padding:2px 8px" onclick="setStage('stage3')">Stage 3: Sandbox</button>, or <a href="/_guard/studio" target="_blank" style="color:var(--primary)">/_guard/studio ↗</a>.`);
         }
         return sc.all_passed;
       } catch (err) {

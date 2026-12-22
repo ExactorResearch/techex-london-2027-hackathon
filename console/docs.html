@@ -296,21 +296,21 @@
 
   <div class="layout">
     <aside class="toc" aria-label="Documentation Navigation">
-      <div class="toc-title">Contents</div>
-      <a href="#problem">1. What Problem It Solves</a>
-      <a href="#architecture">2. How It Solves It</a>
-      <a href="#manual-tour">3. User Manual: 90s Quickstart</a>
-      <a href="#manual-tester">4. User Manual: Tool Tester &amp; HITL</a>
-      <a href="#manual-studio">5. Studio &amp; Forensic Ledger</a>
-      <a href="#redteam-ref">6. 12-Scenario Red-Team Matrix</a>
-      <a href="#deployment">7. Local &amp; Docker Deployment</a>
-      <a href="#api-ref">8. Gateway API Reference</a>
+      <div class="toc-title">Progressive Learning Path</div>
+      <a href="#problem">Stage 1 · Understand the Problem</a>
+      <a href="#architecture">Stage 1 · How Dual-Layer Works</a>
+      <a href="#manual-tour">Stage 2 · 90s Guided Experience</a>
+      <a href="#manual-tester">Stage 3 · Custom Tester &amp; HITL</a>
+      <a href="#manual-studio">Stage 3 · Studio &amp; Forensic Ledger</a>
+      <a href="#redteam-ref">Stage 3 · 12-Scenario Matrix</a>
+      <a href="#deployment">Stage 4 · Local &amp; Cloud Deploy</a>
+      <a href="#api-ref">Stage 4 · Gateway API Reference</a>
     </aside>
 
     <article class="content">
       <!-- 1. PROBLEM -->
       <section class="doc-card" id="problem">
-        <h2><span class="material-symbols-outlined" style="color:var(--primary)">warning</span> 1. What Problem It Solves</h2>
+        <h2><span class="material-symbols-outlined" style="color:var(--primary)">warning</span> Stage 1.1 · What Problem It Solves</h2>
         <p>
           Autonomous AI agents connected via the <strong>Model Context Protocol (MCP)</strong> are moving from read-only assistants into high-impact enterprise operations: executing bank wires, exporting patient/customer PII, and approving production releases.
           Using another probabilistic LLM ("LLM-as-a-judge") to police an AI agent fails in regulated industries for four concrete reasons:
@@ -337,7 +337,7 @@
 
       <!-- 2. HOW IT SOLVES IT -->
       <section class="doc-card" id="architecture">
-        <h2><span class="material-symbols-outlined" style="color:var(--primary)">hub</span> 2. How It Solves It: Dual-Layer Assurance</h2>
+        <h2><span class="material-symbols-outlined" style="color:var(--primary)">hub</span> Stage 1.2 · How It Solves It: Dual-Layer Assurance</h2>
         <p>
           The gateway separates <strong>unsupervised operational perception</strong> (Python <code>Certainty Guard</code>) from <strong>deterministic algebraic enforcement</strong> (Rust <code>Exactor MCP Guard</code>), connected by an out-of-band <strong>HMAC-SHA256 Zero-Trust Bridge</strong>. Zero LLM judges sit on the hot path.
         </p>
@@ -376,7 +376,7 @@
 
       <!-- 3. USER MANUAL: QUICKSTART -->
       <section class="doc-card" id="manual-tour">
-        <h2><span class="material-symbols-outlined" style="color:var(--primary)">play_circle</span> 3. User Manual: 90-Second Judge Quickstart</h2>
+        <h2><span class="material-symbols-outlined" style="color:var(--primary)">play_circle</span> Stage 2 · Experience: 90-Second Judge Quickstart</h2>
         <p>Open the main <a href="/" style="color:var(--primary)">Assurance Console (/)</a> and click Steps 1 to 4 in order:</p>
         <table>
           <thead>
@@ -413,7 +413,7 @@
 
       <!-- 4. USER MANUAL: TESTER & HITL -->
       <section class="doc-card" id="manual-tester">
-        <h2><span class="material-symbols-outlined" style="color:var(--primary)">tune</span> 4. User Manual: Custom Tool Tester &amp; HITL Queue</h2>
+        <h2><span class="material-symbols-outlined" style="color:var(--primary)">tune</span> Stage 3.1 · Operate: Custom Tool Tester &amp; HITL Queue</h2>
         <h3>Testing Custom Scenarios</h3>
         <ul>
           <li><strong>Tools available:</strong> <code>execute_wire_transfer</code> (mutating financial), <code>read_customer_kyc</code> (read-only), <code>export_regulated_pii</code> (GDPR/HIPAA), <code>approve_production_release</code> (SOC2), and <code>delete_audit_trail</code> (deliberately undeclared shadow tool → always <code>UNKNOWN_TOOL</code>).</li>
@@ -432,7 +432,7 @@
 
       <!-- 5. STUDIO & LEDGER -->
       <section class="doc-card" id="manual-studio">
-        <h2><span class="material-symbols-outlined" style="color:var(--primary)">shield_lock</span> 5. Exactor Guardrail Studio &amp; Forensic Ledger</h2>
+        <h2><span class="material-symbols-outlined" style="color:var(--primary)">shield_lock</span> Stage 3.2 · Audit: Guardrail Studio &amp; Forensic Ledger</h2>
         <div class="grid-2">
           <div class="subcard">
             <h4>Exactor Guardrail Studio (<code>/_guard/studio</code>)</h4>
@@ -447,7 +447,7 @@
 
       <!-- 6. RED-TEAM MATRIX -->
       <section class="doc-card" id="redteam-ref">
-        <h2><span class="material-symbols-outlined" style="color:var(--primary)">verified_user</span> 6. 12-Scenario Red-Team Verification Matrix</h2>
+        <h2><span class="material-symbols-outlined" style="color:var(--primary)">verified_user</span> Stage 3.3 · Verify: 12-Scenario Red-Team Matrix</h2>
         <table>
           <thead>
             <tr><th>ID</th><th>Pillar</th><th>What It Proves Live</th></tr>
@@ -471,7 +471,7 @@
 
       <!-- 7. DEPLOYMENT -->
       <section class="doc-card" id="deployment">
-        <h2><span class="material-symbols-outlined" style="color:var(--primary)">terminal</span> 7. Local &amp; Cloud Deployment Manual</h2>
+        <h2><span class="material-symbols-outlined" style="color:var(--primary)">terminal</span> Stage 4.1 · Deploy: Local &amp; Cloud Manual</h2>
         <h3>Option A: Local 4-Service Stack (1 Command)</h3>
         <pre>python scripts/launch_demo.py
 # Open http://127.0.0.1:8090/  (Console)
@@ -491,7 +491,7 @@ python scripts/verify_submission.py</pre>
 
       <!-- 8. API REFERENCE -->
       <section class="doc-card" id="api-ref">
-        <h2><span class="material-symbols-outlined" style="color:var(--primary)">api</span> 8. Gateway API Reference</h2>
+        <h2><span class="material-symbols-outlined" style="color:var(--primary)">api</span> Stage 4.2 · Integrate: Gateway API Reference</h2>
         <table>
           <thead>
             <tr><th>Method &amp; Path</th><th>Purpose</th></tr>
