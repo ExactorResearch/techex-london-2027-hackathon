@@ -267,6 +267,37 @@
     .pill.green { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
     .pill.amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
     .pill.red { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
+    .pill.cyan { background: rgba(34, 211, 238, 0.12); color: var(--primary); border-color: rgba(34, 211, 238, 0.35); }
+
+    .toc-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .toc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface-low);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface-variant);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .toc-pill:hover {
+      border-color: var(--primary-container);
+      color: var(--primary);
+      background: var(--surface-high);
+    }
   </style>
 </head>
 <body>
@@ -313,9 +344,29 @@
       <a href="#redteam-ref">Stage 3 · 12-Scenario Matrix</a>
       <a href="#deployment">Stage 4 · Local &amp; Cloud Deploy</a>
       <a href="#api-ref">Stage 4 · Gateway API Reference</a>
+      <a href="#connect-existing-mcp">Stage 4 · Connect Existing MCP</a>
+      <a href="#yaml-schema">Stage 5 · Rule Config &amp; YAML</a>
+      <a href="#math-deduction">Stage 5 · ESOP &amp; Ed25519</a>
+      <a href="#islands-drift">Stage 5 · Islands &amp; Drift</a>
+      <a href="#hq-lifecycle">Stage 5 · HQ Rule Lifecycle</a>
     </aside>
 
     <article class="content">
+      <nav class="toc-pills" aria-label="Quick Section Jump">
+        <a class="toc-pill" href="#problem">1.1 Problem</a>
+        <a class="toc-pill" href="#architecture">1.2 Dual-Layer</a>
+        <a class="toc-pill" href="#manual-tour">2.0 90s Tour</a>
+        <a class="toc-pill" href="#manual-tester">3.1 Tester &amp; HITL</a>
+        <a class="toc-pill" href="#manual-studio">3.2 Studio &amp; Ledger</a>
+        <a class="toc-pill" href="#redteam-ref">3.3 12-Scenario Matrix</a>
+        <a class="toc-pill" href="#deployment">4.1 Deploy</a>
+        <a class="toc-pill" href="#api-ref">4.2 API Ref</a>
+        <a class="toc-pill" href="#connect-existing-mcp">4.3 Connect MCP</a>
+        <a class="toc-pill" href="#yaml-schema">5.1 YAML Schema</a>
+        <a class="toc-pill" href="#math-deduction">5.2 ESOP &amp; Ed25519</a>
+        <a class="toc-pill" href="#islands-drift">5.3 Islands &amp; Drift</a>
+        <a class="toc-pill" href="#hq-lifecycle">5.4 HQ Lifecycle</a>
+      </nav>
       <!-- 1. PROBLEM -->
       <section class="doc-card" id="problem">
         <h2><span class="material-symbols-outlined" style="color:var(--primary)">warning</span> Stage 1.1 · What Problem It Solves</h2>
@@ -539,6 +590,182 @@ python scripts/verify_submission.py</pre>
           </li>
           <li><strong>Point your AI client to <code>http://127.0.0.1:8090/mcp</code>:</strong> Connect Cursor, Claude Desktop, VS Code, or your agent SDK to the gateway URL instead of your private MCP port.</li>
         </ol>
+      </section>
+
+      <!-- 10. RULE CONFIGURATION & YAML SCHEMA -->
+      <section class="doc-card" id="yaml-schema">
+        <h2><span class="material-symbols-outlined" style="color:var(--primary)">schema</span> Stage 5.1 · Rule Configuration &amp; YAML Schema</h2>
+        <p>
+          Policies are authored declaratively in YAML and parsed into the Rust <code>Policy</code> struct (<code>src/policy.rs</code> in <code>exactor-mcp-guard</code>). The reference policy <code>policies/regulated-treasury-assurance-v1.yaml</code> (<code>version: "1.0"</code>, <code>policy_id: "regulated-treasury-assurance-v1"</code>) enforces fail-closed deterministic governance over 5 declared tools.
+        </p>
+
+        <div class="grid-2">
+          <div class="subcard">
+            <h4>Top-Level <code>Policy</code> Fields (<code>src/policy.rs</code>)</h4>
+            <ul>
+              <li><code>version</code> &amp; <code>policy_id</code> — schema version and immutable policy identifier.</li>
+              <li><code>defaults</code> — <code>fail_closed: true</code>, <code>unknown_tool: DENY</code>, <code>precedence: [DENY, HITL, ALLOW]</code>, <code>context_error_action: DENY</code>.</li>
+              <li><code>sets</code> &amp; <code>session_taint</code> — reusable value sets and session-scoped taint flags.</li>
+              <li><code>trusted_context</code> — out-of-band HMAC-signed identity &amp; perception attributes.</li>
+              <li><code>invariants</code> — algebraic constraints across context variables.</li>
+              <li><code>tools</code> — declared tool allowlist with argument <code>schema</code> and <code>on_response</code> taint hooks.</li>
+              <li><code>rules</code> — ordered policy clauses with <code>id</code>, <code>effect</code>, and Boolean <code>when</code> expression.</li>
+            </ul>
+          </div>
+          <div class="subcard">
+            <h4><code>trusted_context</code> &amp; <code>invariants</code> (Treasury Policy)</h4>
+            <ul>
+              <li><code>jwt.role</code> (<code>one_hot</code> enum): <code>readonly_auditor</code>, <code>finance_agent</code>, <code>compliance_officer</code>, <code>treasury_admin</code>.</li>
+              <li>6 verified booleans: <code>ctx.kyc_verified</code>, <code>ctx.drift_active</code>, <code>ctx.island_certified</code>, <code>ctx.dual_control_approved</code>, <code>ctx.pii_clearance</code>, <code>ctx.change_window_open</code>.</li>
+              <li><code>invariants</code>: <code>mutually_exclusive</code> between <code>readonly_auditor</code> and <code>treasury_admin</code> (<code>enforced_by: "oidc_single_role_claim"</code>).</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>Declared Tools, Response Taint &amp; Rule Evaluation</h3>
+        <table>
+          <thead>
+            <tr><th>Element</th><th>Specification</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Declared <code>tools</code> (5)</strong></td>
+              <td><code>read_customer_kyc</code> (with <code>pattern_dfa: "^CUST-[0-9]{6}$"</code>), <code>get_audit_report</code>, <code>execute_wire_transfer</code>, <code>export_regulated_pii</code>, <code>approve_production_release</code>. Any other tool triggers <code>unknown_tool: DENY</code>.</td>
+            </tr>
+            <tr>
+              <td><strong><code>on_response</code> Taint</strong></td>
+              <td>Each tool can define <code>on_response</code> with <code>sets_taint</code> and <code>sets_taint_when</code> to latch <code>session_taint</code> after a response is returned.</td>
+            </tr>
+            <tr>
+              <td><strong><code>rules</code> (<code>id</code> / <code>effect</code> / <code>when</code>)</strong></td>
+              <td>Every rule specifies a unique <code>id</code>, an <code>effect</code> (<code>DENY</code>, <code>HITL</code>, or <code>ALLOW</code>), and a Boolean <code>when</code> predicate. Evaluation strictly follows <code>precedence: [DENY, HITL, ALLOW]</code> and fails closed (<code>DENY</code>) on context errors.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 11. MATHEMATICAL RULE DEDUCTION & VERIFICATION -->
+      <section class="doc-card" id="math-deduction">
+        <h2><span class="material-symbols-outlined" style="color:var(--primary)">functions</span> Stage 5.2 · Mathematical Rule Deduction &amp; Verification</h2>
+        <p>
+          Before a policy ever reaches an edge proxy, <code>exactor-mcp-guard</code> statically verifies its Boolean consistency, synthesizes minimized ESOP logic cones, emits an equivalence certificate, and seals the binary artifact with Ed25519.
+        </p>
+        <div class="grid-2">
+          <div class="subcard">
+            <h4>1. Static Check (<code>check --policy</code>)</h4>
+            <p><code>exactor-mcp-guard check --policy &lt;file.yaml&gt; [--json]</code> validates schema, invariants, and rule consistency, exiting with status <code>1</code> on any blocking finding.</p>
+          </div>
+          <div class="subcard">
+            <h4>2. ESOP Cone Minimization &amp; Certificate</h4>
+            <p><code>compile</code> synthesizes each decision cone into minimized Exclusive-OR Sum-of-Products (ESOP) form and writes an equivalence certificate (<code>--cert</code>) proving the minimized cone matches the source rules.</p>
+          </div>
+        </div>
+        <h3>Ed25519 Signed Artifact Format (<code>EXG1</code>)</h3>
+        <pre>Artifact { magic: "EXG1", sha256, signature_scheme: "ed25519-sha256-content-hash", ... }
+certificate.ed25519_sig = "ed25519:keyid:&lt;8hex&gt;"</pre>
+        <ul>
+          <li><strong>Content Hashing (<code>src/artifact.rs</code>):</strong> Computes <code>sha256</code> over the serialized artifact payload excluding <code>sha256</code> and <code>signature</code>.</li>
+          <li><strong>Signing (<code>src/keys.rs</code>):</strong> <code>sign_hex(seed, &amp;sha256)</code> signs <code>ascii(sha256)</code> using the Ed25519 private seed.</li>
+          <li><strong>Trusted Verification:</strong> <code>load_artifact_trusted</code> and <code>verify_artifact_bytes_trusted</code> recompute <code>sha256</code> and verify the signature via <code>keys::verify_hex</code> before loading into memory.</li>
+        </ul>
+      </section>
+
+      <!-- 12. ISLANDS OF CERTAINTY & UNSUPERVISED DRIFT DEDUCTION -->
+      <section class="doc-card" id="islands-drift">
+        <h2><span class="material-symbols-outlined" style="color:var(--primary)">hub</span> Stage 5.3 · Islands of Certainty &amp; Unsupervised Drift Deduction</h2>
+        <p>
+          <code>certainty-guard</code> detects operational regime shifts without labeled training data or LLM judges. It builds <strong>Islands of Certainty</strong> inside <code>TelepathyImmuneEngine.process_trama()</code> (<code>telepathy_db_sentinel/core/immune_engine.py</code>, loaded with <code>USE_ENTERPRISE_STACK=0</code> in <code>certainty_guard/sentinel.py</code>) by combining a <code>tree_db</code> leaf index, a <code>markov</code> transition model, and <code>analyzer.is_island(leaf_id)</code>.
+        </p>
+        <p class="muted">
+          Islands are queried via <code>engine.get_islands_of_certainty()</code> in <code>sentinel.py:islands_of()</code>, refreshed every 5 events (<code>service.py:_refresh_islands</code>), enriched in <code>reading.py:enrich_islands()</code>, and exposed at <code>GET /v1/state</code> (<code>server.py</code>).
+        </p>
+
+        <div class="grid-2">
+          <div class="subcard">
+            <h4>Unsupervised Drift Detector (<code>drift.py</code>, <code>signature.py</code>)</h4>
+            <ul>
+              <li><strong>Novel Path Flagging:</strong> <code>TransitionRecorder.observe()</code> flags a novel path when <code>pair_support == 1</code> and <code>transition_out_count(prev_sig) &gt; min_support</code>.</li>
+              <li><strong><code>WARMUP</code>:</strong> Returned when fewer than <code>25</code> events have been observed (<code>&lt; 25</code>).</li>
+              <li><strong><code>DRIFT</code> (<code>COMPRESSION_COLLAPSE</code>):</strong> Triggered when <code>drop_pct &gt;= 15.0</code> and <code>-ratio_z &gt;= 3.0</code>.</li>
+              <li><strong><code>DRIFT</code> (<code>PATH_NOVELTY</code>):</strong> Triggered when <code>recent_novel &gt;= 3</code>.</li>
+              <li><strong><code>STABLE</code>:</strong> Returned when neither warmup nor drift conditions hold.</li>
+            </ul>
+          </div>
+          <div class="subcard">
+            <h4>Autonomy Decision Thresholds (<code>autonomy.py</code>)</h4>
+            <ul>
+              <li><strong>Read-only actions:</strong> Always mapped to <span class="pill green">SAFE</span>.</li>
+              <li><strong>Unobserved state:</strong> Mapped to <span class="pill red">BLOCKED</span>.</li>
+              <li><strong>Mutating → <span class="pill red">BLOCKED</span>:</strong> On <code>DRIFT</code>, <code>anomaly_score &gt;= 0.75</code>, or <code>recent_novel &gt;= 3</code>.</li>
+              <li><strong>Mutating → <span class="pill amber">SUPERVISED</span>:</strong> On <code>WARMUP</code>, <code>not in_island</code>, <code>state_support &lt; 5</code>, or <code>anomaly_score &gt;= 0.45</code>.</li>
+              <li><strong>Mutating → <span class="pill green">SAFE</span>:</strong> Otherwise.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>288-State EXACTOR Autonomy Gate (<code>certainty_guard/gate_audit.py</code>, <code>GET /v1/gate</code>)</h3>
+        <div class="callout">
+          <strong>Formal Verification of the Autonomy Gate:</strong>
+          <code>gate_audit.py</code> enumerates all <code>2^9 = 512</code> combinations over the 9 Boolean <code>GATE_VARS</code>:
+          <code>mutating</code>, <code>observed</code>, <code>drift</code>, <code>warmup</code>, <code>high_anomaly</code>, <code>elevated_anomaly</code>, <code>in_island</code>, <code>thin_support</code>, <code>novel_paths</code>.
+          Unreachable states (<code>drift and warmup</code>, <code>high_anomaly and not elevated_anomaly</code>) are filtered into <code>224</code> don't-care rows, leaving <strong>288 reachable rows</strong>. <code>exactor.simplify_logic(list(GATE_VARS), minterms, dont_cares)</code> compiles each tier (<code>SAFE</code>, <code>SUPERVISED</code>, <code>BLOCKED</code>) and verifies <strong>0 mismatches</strong> across all 288 reachable states.
+        </div>
+      </section>
+
+      <!-- 13. RULE ADMINISTRATION & HEADQUARTERS ("CASA MATRIZ") LIFECYCLE -->
+      <section class="doc-card" id="hq-lifecycle">
+        <h2><span class="material-symbols-outlined" style="color:var(--primary)">admin_panel_settings</span> Stage 5.4 · Rule Administration &amp; Headquarters ("Casa Matriz") Lifecycle</h2>
+        <p>
+          In production, policy authoring and cryptographic signing happen strictly at Headquarters ("Casa Matriz"), while edge nodes only hold the public verification key and enforce signed <code>EXG1</code> artifacts in memory.
+        </p>
+
+        <table>
+          <thead>
+            <tr><th>Phase</th><th>Command / Endpoint</th><th>Operational Role</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Discover &amp; Scaffold</strong></td>
+              <td><code>scan</code> / <code>init</code></td>
+              <td><code>scan --url &lt;url&gt;</code> (or <code>-- &lt;cmd&gt;</code>, <code>--policy-id</code>, <code>--out</code>) inspects an MCP server; <code>init --out --template [--force] [--list]</code> creates a starter policy.</td>
+            </tr>
+            <tr>
+              <td><strong>2. Static Check</strong></td>
+              <td><code>check --policy [--json]</code></td>
+              <td>Verifies policy syntax, invariants, and rule consistency before signing; exits <code>1</code> on blocking findings.</td>
+            </tr>
+            <tr>
+              <td><strong>3. Key Generation</strong></td>
+              <td><code>keygen --out-prefix hq-key</code></td>
+              <td>Generates <code>hq-key.seed.hex</code> (stays offline at <strong>Casa Matriz</strong>) and <code>hq-key.pub.hex</code> (distributed to edge nodes via <code>--pubkey</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>4. Compile &amp; Sign</strong></td>
+              <td><code>compile --policy ... --out ... --cert ... --sign-key hq-key.seed.hex</code></td>
+              <td>Compiles ESOP cones, emits equivalence certificate, and signs the <code>EXG1</code> artifact at HQ (supports <code>--remote</code>, <code>--exactor-endpoint</code>, <code>--exactor-token</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>5. Verify</strong></td>
+              <td><code>verify &lt;artifact&gt; [--pubkey hq-key.pub.hex]</code></td>
+              <td>Recomputes payload <code>sha256</code> and checks the Ed25519 signature prior to rollout.</td>
+            </tr>
+            <tr>
+              <td><strong>6. Edge Runtime</strong></td>
+              <td><code>run --transport stdio|http|sse --pubkey hq-key.pub.hex ...</code></td>
+              <td>Runs the edge proxy (<code>--listen</code>, <code>--upstream</code>, <code>--artifact</code>, <code>--mode audit|enforce</code>, <code>--guard-token</code>, <code>--context-secret</code>, <code>--audit-log</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Dry-Run <code>/config</code> vs. Signed Hot-Swap (<code>ArcSwap&lt;Artifact&gt;</code>)</h3>
+        <div class="callout warn">
+          <strong>Why <code>POST /_guard/policy/compile</code> with <code>deploy: true</code> returns HTTP <code>422</code>:</strong>
+          <ul>
+            <li><strong>Dry-Run (<code>/config</code>):</strong> Validates draft YAML policies without altering live edge enforcement.</li>
+            <li><strong>Unsigned Compile Endpoint (<code>POST /_guard/policy/compile</code>):</strong> Accepts <code>{"policy_yaml", "deploy"}</code> and runs <code>compile_policy(&amp;policy)</code>. When <code>pubkey</code> is configured on the edge node and <code>deploy: true</code> is requested, <code>src/runtime.rs</code> rejects the request with <strong>HTTP 422</strong> because unsigned edge compilation cannot bypass HQ Ed25519 trust. (When <code>pubkey</code> is not configured, it swaps <code>ArcSwap&lt;Artifact&gt;</code> and returns <code>200</code>.)</li>
+            <li><strong>Signed Hot-Swap (<code>POST /_guard/policy</code>):</strong> The sanctioned production path—operators sign the compiled <code>EXG1</code> artifact offline at Casa Matriz and push it to <code>POST /_guard/policy</code>, where the edge node verifies the signature against <code>pubkey</code> and atomically swaps <code>ArcSwap&lt;Artifact&gt;</code> with zero downtime.</li>
+          </ul>
+        </div>
       </section>
     </article>
   </div>
