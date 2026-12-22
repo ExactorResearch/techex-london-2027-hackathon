@@ -29,6 +29,7 @@ from scripts.launch_demo import DemoStack  # noqa: E402
 
 REQUIRED_FILES = [
     "README.md",
+    "GETTING_STARTED.md",
     "ARCHITECTURE.md",
     "LABLAB_SUBMISSION_PACK.md",
     "DEMO_VIDEO_SCRIPT.md",

@@ -3,6 +3,11 @@
 **Track 04: AI Assurance & Agent Security** · **TechEx Global London Hackathon 2027** (`lablab.build` / NativelyAI)  
 *Deterministic algebraic guardrails, zero-trust HMAC identity hydration, behavioral drift abstention, tamper-evident audit trails, and live 12-scenario defensive red-teaming for autonomous AI agents in regulated industries.*
 
+> **New here? Run your first test in 3 minutes → [GETTING_STARTED.md](GETTING_STARTED.md)**  
+> - **Docker (zero local setup):** `docker compose -f deploy/docker-compose.yml up --build` → open `http://127.0.0.1:8090/`  
+> - **Local (Python + Rust):** `python scripts/launch_demo.py` → open `http://127.0.0.1:8090/`  
+> - **1-Command Automated Proof:** `python scripts/verify_submission.py` (`12/12 PASSED`)
+
 ---
 
 ## The Problem: Why LLM-as-a-Judge Fails in Regulated Industries
