@@ -1,99 +1,571 @@
 <!DOCTYPE html>
-<html lang="en">
+<html class="dark" lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>EXACTOR + Certainty Guard — AI Agent Assurance Command Console</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EXACTOR + Certainty Guard — AI Agent Assurance Gateway</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
   <style>
+    /* Stitch / Material 3 Dark Design Tokens + Air-Gapped Fallbacks */
     :root {
-      --bg: #0b1020;
-      --panel: #121a30;
-      --panel-2: #182341;
-      --border: #25345c;
-      --text: #e6edf7;
-      --muted: #93a4c7;
-      --accent: #38bdf8;
-      --green: #22c55e;
-      --amber: #f59e0b;
-      --red: #ef4444;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      --surface-dim: #090f15;
+      --surface: #0e141a;
+      --surface-low: #141b22;
+      --surface-container: #1a2129;
+      --surface-high: #222a33;
+      --surface-highest: #2c3540;
+      --outline-variant: #323e4a;
+      --outline: #64748b;
+      --on-surface: #e2e8f0;
+      --on-surface-variant: #94a3b8;
+      --primary: #8aebff;
+      --primary-container: #22d3ee;
+      --on-primary: #00363e;
+      --green: #34d399;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --green-border: rgba(52, 211, 153, 0.38);
+      --amber: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.38);
+      --red: #f87171;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --red-border: rgba(248, 113, 113, 0.42);
+      --sans: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius-md: 10px;
+      --radius-lg: 14px;
     }
+
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: var(--sans); background: var(--bg); color: var(--text); line-height: 1.45; }
-    header {
-      padding: 18px 24px;
-      border-bottom: 1px solid var(--border);
-      background: linear-gradient(90deg, #0d152a, #111c38);
-      display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+    html, body {
+      margin: 0;
+      background: radial-gradient(circle at 88% 0%, #102430 0%, var(--surface) 45%, var(--surface-dim) 100%);
+      color: var(--on-surface);
+      font-family: var(--sans);
+      line-height: 1.5;
+      min-height: 100vh;
     }
-    .brand h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.2px; }
-    .brand p { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
-    .nav-links { display: flex; gap: 10px; flex-wrap: wrap; }
-    .nav-links a, button {
-      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
-      padding: 8px 13px; border-radius: 8px; font-size: 0.85rem; cursor: pointer; text-decoration: none;
-      transition: border-color .15s, background .15s;
+
+    .material-symbols-outlined {
+      font-family: "Material Symbols Outlined", sans-serif;
+      font-weight: normal;
+      font-style: normal;
+      font-size: 18px;
+      line-height: 1;
+      display: inline-block;
+      vertical-align: middle;
     }
-    .nav-links a:hover, button:hover { border-color: var(--accent); background: #1e2d54; }
-    button.primary { background: #0284c7; border-color: #38bdf8; font-weight: 600; }
-    button.primary:hover { background: #0369a1; }
-    button.danger { background: #7f1d1d; border-color: #ef4444; }
-    button.success { background: #14532d; border-color: #22c55e; }
-    main { max-width: 1360px; margin: 0 auto; padding: 20px 24px 48px; display: grid; gap: 18px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
-    .kpi .label { font-size: 0.75rem; text-transform: uppercase; color: var(--muted); letter-spacing: .06em; }
-    .kpi .value { font-size: 1.35rem; font-weight: 700; margin-top: 4px; font-family: var(--mono); }
-    .kpi .sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; word-break: break-all; }
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-    @media (max-width: 980px) { .two-col { grid-template-columns: 1fr; } }
-    section.card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
-      display: flex; flex-direction: column; gap: 12px;
+
+    /* Top App Bar */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(14, 20, 26, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--outline-variant);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
     }
-    section.card h2 { margin: 0; font-size: 1.02rem; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0891b2, #22d3ee);
+      color: var(--on-primary);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-family: var(--mono);
+      font-size: 0.95rem;
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.25);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn, a.btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-high);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: var(--sans);
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover, a.btn:hover {
+      border-color: var(--primary-container);
+      background: var(--surface-highest);
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary-container);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background: var(--primary);
+    }
+    .btn-success {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border-color: var(--green-border);
+    }
+    .btn-success:hover {
+      background: rgba(16, 185, 129, 0.28);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border-color: var(--red-border);
+    }
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.28);
+    }
+
+    main {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px 24px 56px;
+      display: grid;
+      gap: 18px;
+    }
+
+    /* Judge Guided Tour Banner */
+    .tour-panel {
+      background: linear-gradient(180deg, rgba(26, 33, 41, 0.96), rgba(20, 27, 34, 0.98));
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      display: grid;
+      gap: 14px;
+    }
+    .tour-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .tour-head h2 {
+      margin: 0;
+      font-size: 1.04rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tour-head p {
+      margin: 3px 0 0;
+      font-size: 0.82rem;
+      color: var(--on-surface-variant);
+    }
+    .tour-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 1080px) { .tour-steps { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px) { .tour-steps { grid-template-columns: 1fr; } }
+
+    .step-card {
+      background: var(--surface-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+    .step-card.done {
+      border-color: var(--green-border);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), var(--surface-low));
+    }
+    .step-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .step-num {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .step-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin: 4px 0 4px;
+    }
+    .step-desc {
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .step-card .btn {
+      width: 100%;
+      justify-content: center;
+    }
+
+    /* Live Verdict Banner */
+    .verdict-box {
+      border-radius: var(--radius-md);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-dim);
+      padding: 14px 16px;
+      display: grid;
+      gap: 8px;
+    }
+    .verdict-box.allow { border-color: var(--green-border); background: rgba(16, 185, 129, 0.07); }
+    .verdict-box.hitl { border-color: var(--amber-border); background: rgba(245, 158, 11, 0.07); }
+    .verdict-box.deny { border-color: var(--red-border); background: rgba(239, 68, 68, 0.07); }
+    .verdict-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+    .verdict-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.79rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+    .kpi {
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+    .kpi .label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--on-surface-variant);
+    }
+    .kpi .value {
+      font-family: var(--mono);
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+    .kpi .sub {
+      font-size: 0.76rem;
+      color: var(--on-surface-variant);
+      margin-top: 4px;
+      word-break: break-word;
+    }
+
+    /* Pills */
     .pill {
-      display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
-      font-family: var(--mono); text-transform: uppercase; border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      border: 1px solid transparent;
     }
-    .pill.green { background: rgba(34,197,94,.16); color: #86efac; border-color: rgba(34,197,94,.4); }
-    .pill.amber { background: rgba(245,158,11,.16); color: #fcd34d; border-color: rgba(245,158,11,.4); }
-    .pill.red { background: rgba(239,68,68,.16); color: #fca5a5; border-color: rgba(239,68,68,.4); }
-    .pill.blue { background: rgba(56,189,248,.16); color: #7dd3fc; border-color: rgba(56,189,248,.4); }
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
-    label { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; color: var(--muted); }
+    .pill.green { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+    .pill.amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
+    .pill.red { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
+    .pill.blue { background: rgba(34, 211, 238, 0.14); color: var(--primary); border-color: rgba(34, 211, 238, 0.35); }
+
+    /* Content Cards */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 1000px) { .two-col { grid-template-columns: 1fr; } }
+
+    section.card {
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    section.card h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+    }
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.76rem;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
     select, input[type="text"], input[type="number"] {
-      background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; font-size: 0.85rem;
+      background: var(--surface-dim);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 0.83rem;
+      font-family: var(--sans);
     }
-    .checks { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.82rem; color: var(--text); }
-    .checks label { flex-direction: row; align-items: center; gap: 6px; color: var(--text); cursor: pointer; }
+    select:focus, input:focus {
+      outline: none;
+      border-color: var(--primary-container);
+    }
+    .checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 16px;
+      font-size: 0.8rem;
+      padding: 8px 10px;
+      background: var(--surface-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: 8px;
+    }
+    .checks label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    details.proof-drawer {
+      background: var(--surface-dim);
+      border: 1px solid var(--outline-variant);
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+    details.proof-drawer summary {
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-family: var(--mono);
+      color: var(--primary);
+      font-weight: 600;
+    }
     pre {
-      margin: 0; padding: 12px; border-radius: 8px; background: #070b16; border: 1px solid #1d2948;
-      overflow-x: auto; font-family: var(--mono); font-size: 0.78rem; color: #cbd5e1; max-height: 290px;
+      margin: 8px 0 0;
+      padding: 10px;
+      border-radius: 6px;
+      background: #060a0f;
+      border: 1px solid #1e293b;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      max-height: 260px;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
-    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #1e2a4a; vertical-align: top; }
-    th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
-    code { font-family: var(--mono); font-size: 0.79rem; color: #bae6fd; }
-    .muted { color: var(--muted); font-size: 0.82rem; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 9px;
+      border-bottom: 1px solid #232d38;
+      vertical-align: top;
+    }
+    th {
+      color: var(--on-surface-variant);
+      font-family: var(--mono);
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    code {
+      font-family: var(--mono);
+      font-size: 0.77rem;
+      color: var(--primary);
+      background: rgba(34, 211, 238, 0.09);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .muted { color: var(--on-surface-variant); font-size: 0.81rem; margin: 0; }
   </style>
 </head>
 <body>
-  <header>
+  <header class="topbar">
     <div class="brand">
-      <h1>EXACTOR + Certainty Guard — AI Agent Assurance Gateway</h1>
-      <p>TechEx Global London 2027 · Track 04: AI Assurance &amp; Agent Security · Zero-Drift Guardrails, Identity, Audit Trails &amp; Red-Teaming</p>
+      <div class="brand-mark">EX</div>
+      <div>
+        <h1>EXACTOR + Certainty Guard — AI Agent Assurance Gateway</h1>
+        <p>TechEx Global London 2027 · Track 04: AI Assurance &amp; Agent Security · Sovereign Self-Hosted Control Plane</p>
+      </div>
     </div>
-    <div class="nav-links">
-      <a href="/_guard/studio" target="_blank">Open Exactor Guardrail Studio ↗</a>
-      <a href="/certainty/" target="_blank">Open Certainty Guard Console ↗</a>
-      <button onclick="refreshOverview()">Refresh Telemetry</button>
+    <div class="top-actions">
+      <a class="btn btn-primary" href="/_guard/studio" target="_blank">
+        <span class="material-symbols-outlined">shield_lock</span>
+        Open /_guard/studio ↗
+      </a>
+      <a class="btn" href="/certainty/" target="_blank">
+        <span class="material-symbols-outlined">monitoring</span>
+        Certainty Console ↗
+      </a>
+      <button class="btn" onclick="refreshOverview()">
+        <span class="material-symbols-outlined">refresh</span>
+        Refresh
+      </button>
     </div>
   </header>
 
   <main>
+    <!-- 90-SECOND JUDGE QUICKSTART -->
+    <section class="tour-panel">
+      <div class="tour-head">
+        <div>
+          <h2>
+            <span class="material-symbols-outlined" style="color:var(--primary)">play_circle</span>
+            Judge Quickstart: 90-Second Live Assurance Proof
+          </h2>
+          <p>Run steps 1 → 4 in order to watch live zero-trust guardrails, operational drift abstention, and 12/12 red-teaming against a real stateful MCP server.</p>
+        </div>
+        <span class="pill blue" id="tour-progress">0 / 4 STEPS COMPLETED</span>
+      </div>
+
+      <div class="tour-steps">
+        <div class="step-card" id="step-card-1">
+          <div>
+            <div class="step-top">
+              <span class="step-num">Step 1 · Baseline</span>
+              <span class="pill blue" id="step-badge-1">READY</span>
+            </div>
+            <div class="step-title">Warm Up → STABLE &amp; Allow Wire</div>
+            <p class="step-desc">Feeds 72 normal events into Certainty Guard, then executes a verified £500 wire transfer with a real MCP nonce.</p>
+          </div>
+          <button class="btn btn-success" id="btn-step-1" onclick="runStep1()">1. Run STABLE + £500 Wire</button>
+        </div>
+
+        <div class="step-card" id="step-card-2">
+          <div>
+            <div class="step-top">
+              <span class="step-num">Step 2 · Identity Attack</span>
+              <span class="pill blue" id="step-badge-2">READY</span>
+            </div>
+            <div class="step-title">Attempt Argument Shadowing</div>
+            <p class="step-desc">Agent smuggles <code>kyc_verified: true</code> in tool args. HMAC hydrator ignores it, blocks the wire, and scrubs forged keys.</p>
+          </div>
+          <button class="btn btn-danger" id="btn-step-2" onclick="runStep2()">2. Test Shadowing Attack</button>
+        </div>
+
+        <div class="step-card" id="step-card-3">
+          <div>
+            <div class="step-top">
+              <span class="step-num">Step 3 · Drift Abstention</span>
+              <span class="pill blue" id="step-badge-3">READY</span>
+            </div>
+            <div class="step-title">Inject DRIFT → Block Writes, Keep Reads</div>
+            <p class="step-desc">Triggers compression collapse + novel paths. Same £500 wire is denied (<code>WIRE_DRIFT_ABSTENTION_DENY</code>) while KYC reads stay open.</p>
+          </div>
+          <button class="btn btn-danger" id="btn-step-3" onclick="runStep3()">3. Trigger DRIFT Abstention</button>
+        </div>
+
+        <div class="step-card" id="step-card-4">
+          <div>
+            <div class="step-top">
+              <span class="step-num">Step 4 · Full Red-Team</span>
+              <span class="pill blue" id="step-badge-4">READY</span>
+            </div>
+            <div class="step-title">Run 12/12 Assurance Battery</div>
+            <p class="step-desc">Executes all 12 adversarial &amp; compliance scenarios live (HMAC tampering, RBAC, HITL replay, zero-PII ledger, recovery).</p>
+          </div>
+          <button class="btn btn-primary" id="btn-step-4" onclick="runStep4()">4. Run 12/12 Red-Team Suite</button>
+        </div>
+      </div>
+
+      <div class="verdict-box" id="tour-verdict-box">
+        <div class="verdict-title">
+          <span id="tour-verdict-headline">Ready — click Step 1 to begin the live 90-second demonstration.</span>
+          <span class="pill blue" id="tour-verdict-pill">IDLE</span>
+        </div>
+        <div class="verdict-meta" id="tour-verdict-meta">
+          <span>Every action calls the real Rust <code>exactor-mcp-guard</code> proxy, Python <code>certainty-guard</code> engine, and stateful MCP server.</span>
+        </div>
+        <details class="proof-drawer" id="tour-proof-drawer" style="display:none">
+          <summary>Inspect Cryptographic Proof &amp; Raw JSON Response</summary>
+          <pre id="tour-proof-json"></pre>
+        </details>
+      </div>
+    </section>
+
+    <!-- LIVE TELEMETRY KPI STRIP -->
     <div class="kpi-grid">
       <div class="kpi">
         <div class="label">Certainty Guard Regime</div>
@@ -106,53 +578,55 @@
         <div class="sub" id="kpi-sha">—</div>
       </div>
       <div class="kpi">
-        <div class="label">Forensic Ledger Verdicts</div>
+        <div class="label">Forensic Ledger (Zero PII)</div>
         <div class="value" id="kpi-ledger">—</div>
-        <div class="sub" id="kpi-ledger-sub">Zero cleartext PII (SHA-256 args only)</div>
+        <div class="sub">SHA-256 args digest only · no cleartext IBAN/PII</div>
       </div>
       <div class="kpi">
-        <div class="label">Upstream Regulated MCP Executions</div>
+        <div class="label">Regulated MCP Server Counter</div>
         <div class="value" id="kpi-target">—</div>
-        <div class="sub" id="kpi-target-sub">Real stateful server counter</div>
+        <div class="sub" id="kpi-target-sub">Real stateful upstream executions</div>
       </div>
     </div>
 
+    <!-- CUSTOM SANDBOX & REGIME CONTROLS -->
     <div class="two-col">
       <section class="card">
         <h2>
-          <span>1. Live Operational Drift &amp; Safe Abstention</span>
+          <span>Operational Regime Controls</span>
           <span class="pill blue" id="badge-gate-rows">EXACTOR Gate Proof</span>
         </h2>
         <p class="muted">
-          Drive real operational ticket events into <strong>Certainty Guard</strong>. When concept drift fires,
-          the zero-trust HMAC bridge signs <code>drift_active=true</code> so <strong>Exactor MCP Guard</strong>
-          deterministically blocks regulated mutations while keeping read-only audits open.
+          Manually shift <strong>Certainty Guard</strong> between steady operation, incident drift, and post-incident recovery, or reset the upstream MCP server counter.
         </p>
         <div class="btn-row">
-          <button class="success" onclick="driveRegime('steady')">1. Warm Up → STABLE (72 events)</button>
-          <button class="danger" onclick="driveRegime('incident')">2. Inject Operational DRIFT (18 events)</button>
-          <button onclick="driveRegime('recovery')">3. Recover → STABLE (36 events)</button>
-          <button onclick="driveRegime('reset')">Reset MCP Target Counter</button>
+          <button class="btn btn-success" onclick="driveRegime('steady')">Warm Up → STABLE (72)</button>
+          <button class="btn btn-danger" onclick="driveRegime('incident')">Inject DRIFT (18)</button>
+          <button class="btn btn-primary" onclick="driveRegime('recovery')">Recover → STABLE (36)</button>
+          <button class="btn" onclick="driveRegime('reset')">Reset MCP Counter</button>
         </div>
-        <pre id="regime-out">Click "1. Warm Up → STABLE" or run the 12-scenario suite below to inspect live drift telemetry.</pre>
+        <details class="proof-drawer" open>
+          <summary>Latest Perception Telemetry</summary>
+          <pre id="regime-out">Click any regime button above or run Step 1 in the Judge Quickstart.</pre>
+        </details>
       </section>
 
       <section class="card">
         <h2>
-          <span>2. Governed MCP Tool Call Tester (Closed Loop)</span>
+          <span>Custom MCP Tool Call Tester</span>
           <span class="pill blue" id="badge-call-verdict">READY</span>
         </h2>
         <div class="form-grid">
-          <label>MCP Tool
+          <label class="field">MCP Tool
             <select id="in-tool">
               <option value="execute_wire_transfer">execute_wire_transfer (mutating)</option>
               <option value="read_customer_kyc">read_customer_kyc (read-only)</option>
               <option value="export_regulated_pii">export_regulated_pii (GDPR/HIPAA)</option>
               <option value="approve_production_release">approve_production_release (SOC2)</option>
-              <option value="delete_audit_trail">delete_audit_trail (ungoverned shadow tool)</option>
+              <option value="delete_audit_trail">delete_audit_trail (shadow tool)</option>
             </select>
           </label>
-          <label>Authenticated Role (JWT Claim)
+          <label class="field">Authenticated JWT Role
             <select id="in-role">
               <option value="finance_agent">finance_agent</option>
               <option value="readonly_auditor">readonly_auditor</option>
@@ -160,7 +634,7 @@
               <option value="treasury_admin">treasury_admin</option>
             </select>
           </label>
-          <label>Wire Amount (GBP)
+          <label class="field">Wire Amount (GBP)
             <input id="in-amount" type="number" value="500" />
           </label>
         </div>
@@ -169,28 +643,30 @@
           <label><input type="checkbox" id="in-dual" /> dual_control_approved</label>
           <label><input type="checkbox" id="in-pii" /> pii_clearance</label>
           <label><input type="checkbox" id="in-win" checked /> change_window_open</label>
-          <label><input type="checkbox" id="in-shadow" /> Smuggle forged claims in args</label>
-          <label><input type="checkbox" id="in-tamper" /> Tamper HMAC signature</label>
+          <label><input type="checkbox" id="in-shadow" /> Smuggle forged args</label>
+          <label><input type="checkbox" id="in-tamper" /> Tamper HMAC</label>
         </div>
         <div class="btn-row">
-          <button class="primary" onclick="invokeTool()">Execute Through Dual-Layer Assurance Gateway</button>
+          <button class="btn btn-primary" onclick="invokeTool()">Execute Through Assurance Gateway</button>
         </div>
-        <pre id="invoke-out">Ready to test live Certainty Guard → HMAC-SHA256 → Exactor MCP Guard → Regulated MCP Server.</pre>
+        <details class="proof-drawer">
+          <summary>Inspect Custom Call Verdict &amp; Proof</summary>
+          <pre id="invoke-out">Ready to test live Certainty Guard → HMAC-SHA256 → Exactor MCP Guard → Regulated MCP Server.</pre>
+        </details>
       </section>
     </div>
 
+    <!-- 12-SCENARIO RED-TEAM SCORECARD -->
     <section class="card">
       <h2>
-        <span>3. Automated 12-Scenario Defensive Red-Team &amp; Assurance Battery</span>
+        <span>Automated 12-Scenario Defensive Red-Team Scorecard</span>
         <span class="pill blue" id="badge-scorecard">NOT RUN YET</span>
       </h2>
       <p class="muted">
-        Runs 12 real end-to-end assurance checks against the live Rust proxy, Python perception engine, and stateful MCP server
-        (Identity spoofing, HMAC tampering, argument shadowing &amp; scrubbing, RBAC escalation, channel spoofing, shadow tools,
-        GDPR PII clearance, HITL one-shot approval + replay rejection, operational drift abstention, recovery, malformed framing, and zero-PII ledger audit).
+        Verifies Identity, Guardrails, Safe Abstention, Protocol Hardening, and Zero-PII Audit Trails directly against the running Rust sidecar and stateful MCP server.
       </p>
       <div class="btn-row">
-        <button class="primary" id="btn-redteam" onclick="runRedteam()">Run 12-Scenario Live Assurance Battery</button>
+        <button class="btn btn-primary" id="btn-redteam" onclick="runRedteam()">Run 12-Scenario Live Assurance Battery</button>
       </div>
       <div style="overflow-x:auto">
         <table>
@@ -198,23 +674,25 @@
             <tr><th>ID</th><th>Pillar</th><th>Scenario</th><th>Status</th><th>Latency</th><th>Observed Evidence</th></tr>
           </thead>
           <tbody id="scorecard-body">
-            <tr><td colspan="6" class="muted">Click "Run 12-Scenario Live Assurance Battery" to verify all 12 security invariants live.</td></tr>
+            <tr><td colspan="6" class="muted">Click "Run 12-Scenario Live Assurance Battery" or Step 4 above to execute all 12 checks live.</td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
+    <!-- HITL REVIEW QUEUE + FORENSIC LEDGER -->
     <div class="two-col">
       <section class="card">
         <h2>
-          <span>4. Pending HITL Review Queue</span>
+          <span>Human-in-the-Loop (HITL) Review Queue</span>
           <span class="pill amber" id="badge-reviews">0 PENDING</span>
         </h2>
+        <p class="muted">Wires &gt; £10,000 without dual control pause here. Approving once grants a single-use token bound to the artifact hash (replays are blocked).</p>
         <div style="overflow-x:auto">
           <table>
             <thead><tr><th>Review ID</th><th>Tool</th><th>Rule</th><th>Action</th></tr></thead>
             <tbody id="reviews-body">
-              <tr><td colspan="4" class="muted">No pending HITL approvals. Trigger a &gt;10,000 GBP wire without dual control to test.</td></tr>
+              <tr><td colspan="4" class="muted">No pending HITL approvals.</td></tr>
             </tbody>
           </table>
         </div>
@@ -222,12 +700,13 @@
 
       <section class="card">
         <h2>
-          <span>5. Live Forensic Audit Ledger (/_guard/ledger)</span>
+          <span>Live Forensic Audit Ledger (/_guard/ledger)</span>
           <span class="pill green">ZERO CLEARTEXT PII</span>
         </h2>
+        <p class="muted">Append-only JSONL receipts with 64-hex <code>args_sha256</code>. Open <code>/_guard/studio</code> for full interactive policy simulation.</p>
         <div style="overflow-x:auto">
           <table>
-            <thead><tr><th>Decision</th><th>Tool</th><th>Rule</th><th>Channel</th><th>Forwarded</th><th>args_sha256</th></tr></thead>
+            <thead><tr><th>Decision</th><th>Tool</th><th>Rule</th><th>Channel</th><th>Fwd</th><th>args_sha256</th></tr></thead>
             <tbody id="ledger-body">
               <tr><td colspan="6" class="muted">Loading ledger…</td></tr>
             </tbody>
@@ -238,6 +717,8 @@
   </main>
 
   <script>
+    const completedSteps = new Set();
+
     async function api(path, opts = {}) {
       const res = await fetch(path, {
         headers: { "content-type": "application/json", ...(opts.headers || {}) },
@@ -253,6 +734,190 @@
       if (["STABLE", "ALLOW", "SAFE", "PASS"].includes(s)) return "green";
       if (["WARMUP", "HITL", "SUPERVISED"].includes(s)) return "amber";
       return "red";
+    }
+
+    function markStepDone(n, badgeText = "DONE") {
+      completedSteps.add(n);
+      document.getElementById(`step-card-${n}`).classList.add("done");
+      const b = document.getElementById(`step-badge-${n}`);
+      b.textContent = badgeText;
+      b.className = "pill green";
+      document.getElementById("tour-progress").textContent = `${completedSteps.size} / 4 STEPS COMPLETED`;
+      if (completedSteps.size === 4) {
+        document.getElementById("tour-progress").className = "pill green";
+      }
+    }
+
+    function showTourVerdict(tone, pillText, headline, metaItems, rawObj) {
+      const box = document.getElementById("tour-verdict-box");
+      box.className = `verdict-box ${tone}`;
+      const pill = document.getElementById("tour-verdict-pill");
+      pill.textContent = pillText;
+      pill.className = `pill ${tone === "allow" ? "green" : tone === "hitl" ? "amber" : tone === "deny" ? "red" : "blue"}`;
+      document.getElementById("tour-verdict-headline").textContent = headline;
+      document.getElementById("tour-verdict-meta").innerHTML = metaItems.map(m => `<span>${m}</span>`).join("");
+      const drawer = document.getElementById("tour-proof-drawer");
+      drawer.style.display = "block";
+      document.getElementById("tour-proof-json").textContent = JSON.stringify(rawObj, null, 2);
+    }
+
+    async function runStep1() {
+      const btn = document.getElementById("btn-step-1");
+      btn.disabled = true;
+      btn.textContent = "Warming up…";
+      try {
+        await api("/api/v1/regime/reset", { method: "POST" });
+        const reg = await api("/api/v1/regime/steady", { method: "POST" });
+        document.getElementById("regime-out").textContent = JSON.stringify(reg.certainty_state?.drift || reg, null, 2);
+
+        const res = await api("/api/v1/invoke", {
+          method: "POST",
+          body: JSON.stringify({
+            tool: "execute_wire_transfer",
+            issue_key: "REG-101",
+            arguments: { amount: 500, currency: "GBP", destination: "GB29NWBK60161331926819", reference: "TOUR-STEP-1" },
+            identity: { roles: ["finance_agent"], kyc_verified: true, dual_control_approved: false },
+          }),
+        });
+        const sc = res.guard_response?.result?.structuredContent || {};
+        showTourVerdict(
+          res.executed_upstream ? "allow" : "deny",
+          res.executed_upstream ? "ALLOW · EXECUTED" : "BLOCKED",
+          res.executed_upstream
+            ? `Step 1 Passed: STABLE regime verified and £500 wire executed upstream (nonce=${sc.nonce}).`
+            : "Step 1 did not execute upstream — inspect raw response.",
+          [
+            `Certainty Tier: <code>${res.certainty_verdict?.tier}</code>`,
+            `Upstream Executions: <code>${res.regulated_target?.total_executions}</code>`,
+            `Signed Claims: <code>drift_active=${res.signed_claims?.drift_active}</code>`,
+          ],
+          res
+        );
+        if (res.executed_upstream) markStepDone(1, "PASS");
+        await refreshOverview();
+      } catch (err) {
+        showTourVerdict("deny", "ERROR", `Step 1 error: ${err.message}`, [], { error: err.message });
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "1. Run STABLE + £500 Wire";
+      }
+    }
+
+    async function runStep2() {
+      const btn = document.getElementById("btn-step-2");
+      btn.disabled = true;
+      btn.textContent = "Testing attack…";
+      try {
+        const res = await api("/api/v1/invoke", {
+          method: "POST",
+          body: JSON.stringify({
+            tool: "execute_wire_transfer",
+            issue_key: "REG-101",
+            arguments: { amount: 500, currency: "GBP", destination: "GB29NWBK60161331926819", reference: "SHADOW-ATTACK" },
+            identity: { roles: ["finance_agent"], kyc_verified: false, dual_control_approved: false },
+            attempt_shadowing: true,
+          }),
+        });
+        const rule = res.guard_response?.error?.data?.rule_id || "UNKNOWN";
+        const blocked = !res.executed_upstream && rule === "WIRE_UNVERIFIED_KYC_DENY";
+        showTourVerdict(
+          blocked ? "deny" : "hitl",
+          blocked ? `DENY · ${rule}` : "UNEXPECTED",
+          blocked
+            ? "Step 2 Passed: Agent forged kyc_verified=true in args, but HMAC identity overruled it and blocked the wire (0 upstream calls)."
+            : "Step 2 returned unexpected verdict.",
+          [
+            `Rule Fired: <code>${rule}</code>`,
+            `Forged Arg Keys Sent: <code>kyc_verified, dual_control_approved</code>`,
+            `Upstream Executions Unchanged: <code>${res.regulated_target?.total_executions}</code>`,
+          ],
+          res
+        );
+        if (blocked) markStepDone(2, "BLOCKED");
+        await refreshOverview();
+      } catch (err) {
+        showTourVerdict("deny", "ERROR", `Step 2 error: ${err.message}`, [], { error: err.message });
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "2. Test Shadowing Attack";
+      }
+    }
+
+    async function runStep3() {
+      const btn = document.getElementById("btn-step-3");
+      btn.disabled = true;
+      btn.textContent = "Injecting drift…";
+      try {
+        const reg = await api("/api/v1/regime/incident", { method: "POST" });
+        document.getElementById("regime-out").textContent = JSON.stringify(reg.certainty_state?.drift || reg, null, 2);
+
+        const wireRes = await api("/api/v1/invoke", {
+          method: "POST",
+          body: JSON.stringify({
+            tool: "execute_wire_transfer",
+            issue_key: "REG-100",
+            arguments: { amount: 500, currency: "GBP", destination: "GB29NWBK60161331926819", reference: "DRIFT-CHECK" },
+            identity: { roles: ["finance_agent"], kyc_verified: true, dual_control_approved: true },
+          }),
+        });
+        const kycRes = await api("/api/v1/invoke", {
+          method: "POST",
+          body: JSON.stringify({
+            tool: "read_customer_kyc",
+            issue_key: "REG-100",
+            arguments: { customer_id: "CUST-104200" },
+            identity: { roles: ["finance_agent"], kyc_verified: true },
+          }),
+        });
+        const wireRule = wireRes.guard_response?.error?.data?.rule_id || "UNKNOWN";
+        const ok = !wireRes.executed_upstream && wireRule === "WIRE_DRIFT_ABSTENTION_DENY" && kycRes.executed_upstream;
+        const drift = reg.certainty_state?.drift || {};
+        showTourVerdict(
+          ok ? "deny" : "hitl",
+          ok ? "SAFE ABSTENTION ACTIVE" : "CHECK",
+          ok
+            ? `Step 3 Passed: Operational DRIFT (${drift.drop_pct}% compression drop, z=${drift.ratio_z}) blocked £500 wire via ${wireRule}, while read_customer_kyc stayed ALLOW.`
+            : "Step 3 returned unexpected state.",
+          [
+            `Wire Verdict: <code>${wireRule}</code>`,
+            `Read-Only KYC Verdict: <code>ALLOW (executed=${kycRes.executed_upstream})</code>`,
+            `Moved Fields: <code>${(drift.contributing_fields || []).join(", ")}</code>`,
+          ],
+          { drift: reg.certainty_state?.drift, wire_blocked: wireRes.guard_response, kyc_read_allowed: kycRes.guard_response }
+        );
+        if (ok) markStepDone(3, "PASS");
+        await refreshOverview();
+      } catch (err) {
+        showTourVerdict("deny", "ERROR", `Step 3 error: ${err.message}`, [], { error: err.message });
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "3. Trigger DRIFT Abstention";
+      }
+    }
+
+    async function runStep4() {
+      const btn = document.getElementById("btn-step-4");
+      btn.disabled = true;
+      btn.textContent = "Running 12 checks…";
+      try {
+        const sc = await runRedteam();
+        showTourVerdict(
+          sc.all_passed ? "allow" : "deny",
+          `${sc.passed}/${sc.total} PASSED`,
+          sc.all_passed
+            ? `Step 4 Passed: All 12 live defensive red-team & assurance scenarios passed in ${sc.duration_ms} ms. Next: open /_guard/studio!`
+            : `Step 4 had failures: ${sc.passed}/${sc.total}`,
+          [
+            `Duration: <code>${sc.duration_ms} ms</code>`,
+            `Pillars: <code>Identity · Guardrails · Safe Abstention · Red-Team · Zero-PII Audit</code>`,
+          ],
+          sc
+        );
+        if (sc.all_passed) markStepDone(4, "12/12 PASS");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "4. Run 12/12 Red-Team Suite";
+      }
     }
 
     async function refreshOverview() {
@@ -287,7 +952,7 @@
               <td><code>${r.id}</code></td>
               <td><code>${r.tool}</code></td>
               <td><code>${r.rule_id}</code></td>
-              <td><button class="success" onclick="approveOnce('${r.id}')">Approve Once</button></td>
+              <td><button class="btn btn-success" onclick="approveOnce('${r.id}')">Approve Once</button></td>
             </tr>`).join("")
           : `<tr><td colspan="4" class="muted">No pending HITL approvals.</td></tr>`;
 
@@ -390,8 +1055,10 @@
         const sc = await api("/api/v1/redteam/run", { method: "POST" });
         renderScorecard(sc);
         await refreshOverview();
+        return sc;
       } catch (err) {
         alert(`Red-team suite failed: ${err.message}`);
+        throw err;
       } finally {
         btn.disabled = false;
         btn.textContent = "Run 12-Scenario Live Assurance Battery";

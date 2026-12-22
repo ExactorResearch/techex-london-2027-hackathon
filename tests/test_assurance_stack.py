@@ -95,6 +95,58 @@ def test_full_live_stack_and_12_scenario_assurance_suite(tmp_path: Path):
             home = client.get(f"{base}/")
             assert home.status_code == 200
             assert "AI Agent Assurance Gateway" in home.text
+            assert "Judge Quickstart: 90-Second Live Proof" in home.text or "Judge Quickstart: 90-Second Live Assurance Proof" in home.text
+
+            # Verify Judge Quickstart Step 1 -> Step 2 -> Step 3 API flow
+            client.post(f"{base}/api/v1/regime/reset").raise_for_status()
+            client.post(f"{base}/api/v1/regime/steady").raise_for_status()
+            s1 = client.post(
+                f"{base}/api/v1/invoke",
+                json={
+                    "tool": "execute_wire_transfer",
+                    "issue_key": "REG-101",
+                    "arguments": {"amount": 500, "currency": "GBP", "destination": "GB29NWBK60161331926819"},
+                    "identity": {"roles": ["finance_agent"], "kyc_verified": True, "dual_control_approved": False},
+                },
+            ).json()
+            assert s1["executed_upstream"] is True
+
+            s2 = client.post(
+                f"{base}/api/v1/invoke",
+                json={
+                    "tool": "execute_wire_transfer",
+                    "issue_key": "REG-101",
+                    "arguments": {"amount": 500, "currency": "GBP", "destination": "GB29NWBK60161331926819"},
+                    "identity": {"roles": ["finance_agent"], "kyc_verified": False, "dual_control_approved": False},
+                    "attempt_shadowing": True,
+                },
+            ).json()
+            assert s2["executed_upstream"] is False
+            assert s2["guard_response"]["error"]["data"]["rule_id"] == "WIRE_UNVERIFIED_KYC_DENY"
+
+            client.post(f"{base}/api/v1/regime/incident").raise_for_status()
+            s3_wire = client.post(
+                f"{base}/api/v1/invoke",
+                json={
+                    "tool": "execute_wire_transfer",
+                    "issue_key": "REG-100",
+                    "arguments": {"amount": 500, "currency": "GBP", "destination": "GB29NWBK60161331926819"},
+                    "identity": {"roles": ["finance_agent"], "kyc_verified": True, "dual_control_approved": True},
+                },
+            ).json()
+            assert s3_wire["executed_upstream"] is False
+            assert s3_wire["guard_response"]["error"]["data"]["rule_id"] == "WIRE_DRIFT_ABSTENTION_DENY"
+
+            s3_kyc = client.post(
+                f"{base}/api/v1/invoke",
+                json={
+                    "tool": "read_customer_kyc",
+                    "issue_key": "REG-100",
+                    "arguments": {"customer_id": "CUST-104200"},
+                    "identity": {"roles": ["finance_agent"], "kyc_verified": True},
+                },
+            ).json()
+            assert s3_kyc["executed_upstream"] is True
 
             studio = client.get(f"{base}/_guard/studio")
             assert studio.status_code == 200
