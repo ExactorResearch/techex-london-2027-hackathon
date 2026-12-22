@@ -4,12 +4,25 @@ This guide gets you from zero to your first live AI-agent assurance test (determ
 
 ---
 
+## Workspace Layout Required by Both Options
+
+This integration orchestrates the two foundational open-source engines alongside `techex-london-2027-hackathon` in the same parent workspace directory:
+
+```text
+workspace/
+├── exactor-mcp-guard/               # Rust deterministic MCP proxy & Guardrail Studio
+├── certainty-guard/                 # Python unsupervised drift perception & EXACTOR gate
+├── telepathy_db_sentinel/           # Compression telemetry engine used by certainty-guard
+└── techex-london-2027-hackathon/    # This repository
+```
+
+---
+
 ## Option A — Zero-Setup via Docker (Recommended for Reviewers)
 
-Requires only Docker & Docker Compose (compiles Rust `exactor-mcp-guard` and boots all 4 services automatically behind port `8090`):
+Requires only Docker & Docker Compose (compiles Rust `exactor-mcp-guard` and boots all 4 services automatically behind port `8090` using the parent `workspace/` as build context via `context: ../..` in `deploy/docker-compose.yml`):
 
 ```bash
-git clone https://github.com/ExactorResearch/techex-london-2027-hackathon.git
 cd techex-london-2027-hackathon
 docker compose -f deploy/docker-compose.yml up --build
 ```
