@@ -137,16 +137,16 @@
       <div class="brand-mark">EX</div>
       <div>
         <h1>Live Online Monitor</h1>
-        <p>EXACTOR + Certainty Guard — Real-Time Telemetry, Drift Stream &amp; Verdict Feed</p>
+        <p>Protects MCP (Model Context Protocol) servers — Real-Time Telemetry, Drift Stream &amp; Verdict Feed</p>
       </div>
     </div>
     <div class="top-actions">
       <a class="btn" href="/"><span class="material-symbols-outlined">home</span> Console (/)</a>
       <a class="btn" href="/chat"><span class="material-symbols-outlined">smart_toy</span> AI Chat</a>
-      <a class="btn btn-primary" href="/monitor"><span class="material-symbols-outlined">monitoring</span> Live Monitor</a>
+      <a class="btn btn-primary" href="/monitor" aria-current="page"><span class="material-symbols-outlined">monitoring</span> Live Monitor</a>
       <a class="btn" href="/config"><span class="material-symbols-outlined">settings</span> Config</a>
       <a class="btn" href="/docs"><span class="material-symbols-outlined">menu_book</span> Docs</a>
-      <a class="btn" href="/_guard/studio" target="_blank"><span class="material-symbols-outlined">shield_lock</span> Studio ↗</a>
+      <a class="btn" href="/_guard/studio" target="_blank" rel="noopener"><span class="material-symbols-outlined">shield_lock</span> Studio ↗</a>
     </div>
   </header>
 
@@ -154,10 +154,10 @@
     <!-- LIVE POLLING & SERVICE HEALTH BAR -->
     <section class="status-bar" aria-label="Service Health & Polling Controls">
       <div class="services-grid">
-        <div class="svc-chip"><span class="dot" id="dot-gw"></span> Gateway (:8090)</div>
-        <div class="svc-chip"><span class="dot" id="dot-ex"></span> Exactor Guard (:8091)</div>
-        <div class="svc-chip"><span class="dot" id="dot-cg"></span> Certainty Guard (:8092)</div>
-        <div class="svc-chip"><span class="dot" id="dot-up"></span> Regulated MCP (:8093)</div>
+        <div class="svc-chip"><span class="dot" id="dot-gw"></span> Gateway (:8090) <span id="status-gw" class="muted">CHECKING</span></div>
+        <div class="svc-chip"><span class="dot" id="dot-ex"></span> Exactor Guard (:8091) <span id="status-ex" class="muted">CHECKING</span></div>
+        <div class="svc-chip"><span class="dot" id="dot-cg"></span> Certainty Guard (:8092) <span id="status-cg" class="muted">CHECKING</span></div>
+        <div class="svc-chip"><span class="dot" id="dot-up"></span> Regulated MCP (:8093) <span id="status-up" class="muted">CHECKING</span></div>
       </div>
       <div class="top-actions">
         <span class="pill green" id="poll-badge">LIVE · 2s</span>
@@ -178,7 +178,7 @@
     <div class="kpi-grid">
       <div class="kpi">
         <div class="label">Operational Regime</div>
-        <div class="value" id="m-regime">—</div>
+        <div class="value" id="m-regime" aria-live="polite">—</div>
         <div class="sub" id="m-regime-sub">Waiting for stream…</div>
       </div>
       <div class="kpi">
@@ -188,7 +188,7 @@
       </div>
       <div class="kpi">
         <div class="label">Guardrail Verdicts (A / H / D)</div>
-        <div class="value" id="m-verdicts">—</div>
+        <div class="value" id="m-verdicts" aria-live="polite">—</div>
         <div class="sub" id="m-last-poll">Last poll: —</div>
       </div>
       <div class="kpi">
@@ -205,8 +205,9 @@
           <span>Compression Ratio Telemetry (Live Window)</span>
           <span class="pill blue" id="m-samples">0 SAMPLES</span>
         </h2>
-        <p class="muted">Tracks <code>Certainty Guard</code> recent semantic compression ratio across polls (0.0 – 1.0). Sharp drops indicate operational regime drift.</p>
+        <p class="muted">Tracks <code>Certainty Guard</code> recent semantic compression ratio across polls (0.0 – 1.0). Sharp drops below 0.6 indicate operational regime drift.</p>
         <svg class="spark" id="ratio-svg" viewBox="0 0 600 150" preserveAspectRatio="none" aria-label="Compression ratio chart"></svg>
+        <p class="muted" id="spark-cta">No telemetry samples yet — <a href="/chat" style="color:var(--primary); font-weight:600;">Try AI Chat (/chat)</a> or <a href="/" style="color:var(--primary); font-weight:600;">Run 12/12 on Console (/)</a> to generate live traffic.</p>
       </section>
 
       <section class="card">
@@ -262,20 +263,34 @@
       return "red";
     }
 
-    function setDot(id, status) {
-      const el = document.getElementById(id);
-      el.className = "dot " + (status === "ONLINE" ? "online" : "offline");
+    function setDot(dotId, statusId, status) {
+      const el = document.getElementById(dotId);
+      const stEl = document.getElementById(statusId);
+      const isOnline = status === "ONLINE";
+      el.className = "dot " + (isOnline ? "online" : "offline");
+      if (stEl) {
+        stEl.textContent = isOnline ? "ONLINE" : (status || "OFFLINE");
+        stEl.style.color = isOnline ? "var(--green)" : "var(--red)";
+      }
     }
 
     function drawSparkline() {
       const svg = document.getElementById("ratio-svg");
+      const w = 600, h = 150, pad = 16, padLeft = 40;
+      const thresholdY = h - pad - 0.6 * (h - pad * 2);
+      const axisMarkup = `
+        <text x="6" y="${pad + 4}" fill="#94a3b8" font-size="11" font-family="monospace">1.0</text>
+        <line x1="${padLeft}" y1="${thresholdY.toFixed(1)}" x2="${w}" y2="${thresholdY.toFixed(1)}" stroke="#475569" stroke-dasharray="4 4" />
+        <text x="6" y="${(thresholdY + 4).toFixed(1)}" fill="#fbbf24" font-size="11" font-family="monospace">0.6</text>
+        <text x="6" y="${h - pad + 4}" fill="#94a3b8" font-size="11" font-family="monospace">0.0</text>
+        <text x="${w - 115}" y="${(thresholdY - 5).toFixed(1)}" fill="#94a3b8" font-size="10" font-family="monospace">0.6 drift threshold</text>
+      `;
       if (ratioHistory.length === 0) {
-        svg.innerHTML = `<text x="20" y="80" fill="#94a3b8" font-size="13" font-family="monospace">Collecting compression ratio samples…</text>`;
+        svg.innerHTML = `${axisMarkup}<text x="${padLeft + 16}" y="80" fill="#94a3b8" font-size="13" font-family="monospace">Collecting compression ratio samples…</text>`;
         return;
       }
-      const w = 600, h = 150, pad = 16;
       const pts = ratioHistory.map((v, i) => {
-        const x = ratioHistory.length === 1 ? w / 2 : pad + (i / (ratioHistory.length - 1)) * (w - pad * 2);
+        const x = ratioHistory.length === 1 ? (padLeft + w) / 2 : padLeft + (i / (ratioHistory.length - 1)) * (w - padLeft - pad);
         const clamped = Math.max(0, Math.min(1, Number(v)));
         const y = h - pad - clamped * (h - pad * 2);
         return `${x.toFixed(1)},${y.toFixed(1)}`;
@@ -283,7 +298,7 @@
       const last = ratioHistory[ratioHistory.length - 1];
       const stroke = last < 0.62 ? "#f87171" : "#22d3ee";
       svg.innerHTML = `
-        <line x1="0" y1="${h - pad - 0.6 * (h - pad * 2)}" x2="${w}" y2="${h - pad - 0.6 * (h - pad * 2)}" stroke="#334155" stroke-dasharray="4 4" />
+        ${axisMarkup}
         <polyline fill="none" stroke="${stroke}" stroke-width="2.5" points="${pts.join(" ")}" />
       `;
     }
@@ -297,10 +312,10 @@
           fetch(`/api/v1/ledger?limit=20${filter ? `&decision=${filter}` : ""}`).then(r => r.json()),
         ]);
 
-        setDot("dot-gw", health.gateway);
-        setDot("dot-ex", health.exactor_mcp_guard);
-        setDot("dot-cg", health.certainty_guard);
-        setDot("dot-up", health.regulated_mcp_target);
+        setDot("dot-gw", "status-gw", health.gateway);
+        setDot("dot-ex", "status-ex", health.exactor_mcp_guard);
+        setDot("dot-cg", "status-cg", health.certainty_guard);
+        setDot("dot-up", "status-up", health.regulated_mcp_target);
 
         const drift = ov.certainty_state?.drift || {};
         const state = ov.certainty_state?.model_state || drift.state || "UNKNOWN";
@@ -315,6 +330,10 @@
           ratioHistory.push(Number(recRatio));
           if (ratioHistory.length > 40) ratioHistory.shift();
           document.getElementById("m-samples").textContent = `${ratioHistory.length} SAMPLES`;
+          const cta = document.getElementById("spark-cta");
+          if (cta) cta.style.display = "none";
+          drawSparkline();
+        } else if (ratioHistory.length === 0) {
           drawSparkline();
         }
 
@@ -332,7 +351,7 @@
         document.getElementById("drift-signals-body").innerHTML = `
           <tr><td>Triggers</td><td><code>${(drift.triggers || []).join(", ") || "none"}</code></td></tr>
           <tr><td>Moved Fields</td><td><code>${(drift.contributing_fields || []).join(", ") || "none"}</code></td></tr>
-          <tr><td>Pending HITL Reviews</td><td><code>${(ov.pending_reviews || []).length}</code></td></tr>
+          <tr><td>Pending HITL Reviews</td><td><code>${(ov.pending_reviews || []).length}</code> · <a href="/" style="color:var(--primary); font-weight:600; text-decoration:none;">Review on Console (/) →</a></td></tr>
           <tr><td>Policy Artifact SHA-256</td><td><code>${(ov.policy?.sha256 || "").slice(0, 24)}…</code></td></tr>
         `;
 
@@ -347,7 +366,7 @@
               <td><code>${e.eval_ns != null ? (e.eval_ns / 1000).toFixed(1) : "—"}</code></td>
               <td><code>${(e.args_sha256 || "").slice(0, 14)}…</code></td>
             </tr>`).join("")
-          : `<tr><td colspan="7" class="muted">No matching decisions in ledger yet.</td></tr>`;
+          : `<tr><td colspan="7" class="muted">No matching decisions in ledger yet. <a href="/chat" style="color:var(--primary); font-weight:600;">Try AI Chat (/chat)</a> or <a href="/" style="color:var(--primary); font-weight:600;">Run 12/12 on Console (/)</a>.</td></tr>`;
       } catch (err) {
         document.getElementById("m-last-poll").textContent = `Poll error: ${err.message}`;
       }

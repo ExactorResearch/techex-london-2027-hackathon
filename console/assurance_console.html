@@ -91,6 +91,7 @@
     .brand p { margin: 2px 0 0; font-size: 0.8rem; color: var(--on-surface-variant); }
 
     .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nav-divider { width: 1px; height: 22px; background: var(--outline-variant); margin: 0 4px; }
 
     .btn, a.btn {
       display: inline-flex;
@@ -454,13 +455,13 @@
       <div class="brand-mark">EX</div>
       <div>
         <h1>EXACTOR + Certainty Guard — AI Agent Assurance Gateway</h1>
-        <p>TechEx Global London 2027 · Track 04: AI Assurance &amp; Agent Security · Sovereign Self-Hosted Control Plane</p>
+        <p>Protects MCP (Model Context Protocol) servers · Sovereign Self-Hosted Control Plane · TechEx Global London 2027</p>
       </div>
     </div>
     <div class="top-actions">
-      <a class="btn btn-primary" href="/_guard/studio" target="_blank">
-        <span class="material-symbols-outlined">shield_lock</span>
-        Open /_guard/studio ↗
+      <a class="btn btn-primary" href="/" aria-current="page">
+        <span class="material-symbols-outlined">home</span>
+        Console (/)
       </a>
       <a class="btn" href="/chat">
         <span class="material-symbols-outlined">smart_toy</span>
@@ -476,8 +477,13 @@
       </a>
       <a class="btn" href="/docs">
         <span class="material-symbols-outlined">menu_book</span>
-        Docs &amp; Manual
+        Docs
       </a>
+      <a class="btn" href="/_guard/studio" target="_blank" rel="noopener noreferrer">
+        <span class="material-symbols-outlined">shield_lock</span>
+        Studio ↗
+      </a>
+      <span class="nav-divider" aria-hidden="true"></span>
       <button class="btn" onclick="refreshOverview()">
         <span class="material-symbols-outlined">refresh</span>
         Refresh
@@ -526,7 +532,7 @@
           <span>Show All Panels</span>
         </button>
       </div>
-      <div class="next-hint" id="journey-next-hint">
+      <div class="next-hint" id="journey-next-hint" aria-live="polite">
         <span class="material-symbols-outlined" style="color:var(--primary)">lightbulb</span>
         <span><strong>Start here:</strong> Click Step 1 (or Run Full 90s Proof) to see normal operation before testing attacks.</span>
       </div>
@@ -613,6 +619,7 @@
         <div class="verdict-meta" id="tour-verdict-meta">
           <span>Every action calls the real Rust <code>exactor-mcp-guard</code> proxy, Python <code>certainty-guard</code> engine, and stateful MCP server.</span>
         </div>
+        <div id="tour-scorecard-summary" style="display:none;margin-top:6px"></div>
         <details class="proof-drawer" id="tour-proof-drawer" style="display:none">
           <summary>Inspect Cryptographic Proof &amp; Raw JSON Response</summary>
           <pre id="tour-proof-json"></pre>
@@ -729,7 +736,7 @@
       <section class="card">
         <h2>
           <span>Interactive Sandbox: Custom MCP Tool Call Tester</span>
-          <span class="pill blue" id="badge-call-verdict">READY</span>
+          <span class="pill blue" id="badge-call-verdict" aria-live="polite">READY</span>
         </h2>
         <div class="form-grid">
           <label class="field">MCP Tool
@@ -1007,15 +1014,16 @@
             : `Step 4 had failures: ${sc.passed}/${sc.total}`,
           [
             `Duration: <code>${sc.duration_ms} ms</code>`,
-            `Next step: <a class="btn btn-primary" href="/_guard/studio" target="_blank">Open /_guard/studio ↗</a>`,
-            `<a class="btn" href="/docs">Read User Manual</a>`,
+            `<a class="btn btn-primary" href="/chat">Try AI Chat (/chat)</a>`,
+            `<a class="btn" href="/monitor">Live Monitor (/monitor)</a>`,
+            `<button class="btn" type="button" onclick="setStage('stage2')">Full Scorecard (Stage 2)</button>`,
           ],
           sc
         );
         if (sc.all_passed) {
           markStepDone(4, "12/12 PASS", `${sc.passed}/${sc.total} PASSED (${sc.duration_ms} ms)`);
-          updateNextHint(`<strong>Proof complete!</strong> Explore <button class="tab-btn active" style="padding:2px 8px" onclick="setStage('stage2')">Stage 2: Audit Evidence</button>, <button class="tab-btn" style="padding:2px 8px" onclick="setStage('stage3')">Stage 3: Sandbox</button>, or <a href="/_guard/studio" target="_blank" style="color:var(--primary)">/_guard/studio ↗</a>.`);
         }
+        updateNextHint(`<strong>Next:</strong> Test a live agent in <a href="/chat" style="color:var(--primary);font-weight:600">AI Chat (/chat)</a>, inspect telemetry in <a href="/monitor" style="color:var(--primary);font-weight:600">Live Monitor (/monitor)</a>, or view <button class="tab-btn" style="padding:2px 8px" onclick="setStage('stage2')">Stage 2: Audit Evidence</button>.`);
         return sc.all_passed;
       } catch (err) {
         showTourVerdict("deny", "ERROR", `Step 4 error: ${err.message}`, [], { error: err.message });
@@ -1157,6 +1165,14 @@
       const badge = document.getElementById("badge-scorecard");
       badge.textContent = `${sc.passed}/${sc.total} PASSED (${sc.duration_ms} ms)`;
       badge.className = `pill ${sc.all_passed ? "green" : "red"}`;
+      const summaryEl = document.getElementById("tour-scorecard-summary");
+      if (summaryEl) {
+        const chips = (sc.scenarios || []).map(s =>
+          `<span class="pill ${s.passed ? "green" : "red"}" title="${s.pillar}: ${s.name}">${s.id} ${s.passed ? "PASS" : "FAIL"}</span>`
+        ).join(" ");
+        summaryEl.style.display = "block";
+        summaryEl.innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-radius:8px;background:var(--surface-low);border:1px solid var(--outline-variant)"><strong style="font-size:0.78rem;color:var(--on-surface);margin-right:4px">Scorecard (${sc.passed}/${sc.total}):</strong>${chips}</div>`;
+      }
       document.getElementById("scorecard-body").innerHTML = (sc.scenarios || []).map(s => `
         <tr>
           <td><code>${s.id}</code></td>

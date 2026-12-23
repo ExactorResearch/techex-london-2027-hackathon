@@ -278,6 +278,7 @@
       border-radius: 12px;
       padding: 12px 14px;
     }
+    @media (min-width: 941px) { .toc-pills { display: none; } }
     .toc-pill {
       display: inline-flex;
       align-items: center;
@@ -310,9 +311,9 @@
       </div>
     </div>
     <div class="top-actions">
-      <a class="btn btn-primary" href="/">
-        <span class="material-symbols-outlined">arrow_back</span>
-        Assurance Console (/)
+      <a class="btn" href="/">
+        <span class="material-symbols-outlined">home</span>
+        Console (/)
       </a>
       <a class="btn" href="/chat">
         <span class="material-symbols-outlined">smart_toy</span>
@@ -326,9 +327,13 @@
         <span class="material-symbols-outlined">settings</span>
         Config
       </a>
-      <a class="btn" href="/_guard/studio" target="_blank">
+      <a class="btn btn-primary" href="/docs" aria-current="page">
+        <span class="material-symbols-outlined">menu_book</span>
+        Docs
+      </a>
+      <a class="btn" href="/_guard/studio" target="_blank" rel="noopener">
         <span class="material-symbols-outlined">shield_lock</span>
-        Guardrail Studio ↗
+        Studio ↗
       </a>
     </div>
   </header>
@@ -765,6 +770,22 @@ certificate.ed25519_sig = "ed25519:keyid:&lt;8hex&gt;"</pre>
             <li><strong>Unsigned Compile Endpoint (<code>POST /_guard/policy/compile</code>):</strong> Accepts <code>{"policy_yaml", "deploy"}</code> and runs <code>compile_policy(&amp;policy)</code>. When <code>pubkey</code> is configured on the edge node and <code>deploy: true</code> is requested, <code>src/runtime.rs</code> rejects the request with <strong>HTTP 422</strong> because unsigned edge compilation cannot bypass HQ Ed25519 trust. (When <code>pubkey</code> is not configured, it swaps <code>ArcSwap&lt;Artifact&gt;</code> and returns <code>200</code>.)</li>
             <li><strong>Signed Hot-Swap (<code>POST /_guard/policy</code>):</strong> The sanctioned production path—operators sign the compiled <code>EXG1</code> artifact offline at Casa Matriz and push it to <code>POST /_guard/policy</code>, where the edge node verifies the signature against <code>pubkey</code> and atomically swaps <code>ArcSwap&lt;Artifact&gt;</code> with zero downtime.</li>
           </ul>
+        </div>
+      </section>
+
+      <!-- CLOSING NEXT STEP CTA -->
+      <section class="doc-card" id="next-step">
+        <h2><span class="material-symbols-outlined" style="color:var(--primary)">rocket_launch</span> Next Step · Try the Live Gateway</h2>
+        <p>Put these policies into action: test an AI agent over the protected MCP gateway or inspect boolean guardrail cones in Guardrail Studio.</p>
+        <div class="top-actions">
+          <a class="btn btn-primary" href="/chat">
+            <span class="material-symbols-outlined">smart_toy</span>
+            Try AI Chat (/chat)
+          </a>
+          <a class="btn" href="/_guard/studio" target="_blank" rel="noopener">
+            <span class="material-symbols-outlined">shield_lock</span>
+            Open Studio ↗
+          </a>
         </div>
       </section>
     </article>
